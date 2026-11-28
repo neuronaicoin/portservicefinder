@@ -1241,7 +1241,7 @@ function Settings({ me, theme, toggleTheme, Head, go, signOut }: { me: Me; theme
     setBusy(true); const { error } = await supabaseBrowser.auth.updateUser({ password: pw }); setBusy(false);
     setMsg(error ? plain(error) : 'Password updated.'); if (!error) setPw('');
   };
-  const classic = () => { try { localStorage.removeItem('psfx_on'); } catch {} location.href = '/'; };
+  const classic = () => { try { localStorage.setItem('psfx_on', '0'); } catch {} location.href = '/'; };
   return (<>
     <Head title="Settings and privacy" sub={'@' + (me.handle || '')} />
     <h2 className="x-h2">Your account</h2>

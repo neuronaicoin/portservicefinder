@@ -5,9 +5,9 @@ import { LogoMark } from '@/components/Logo';
 import { applyLang } from '@/lib/gt';
 
 /*
-  X-style frame around every existing page, shown only to people who opened the new app at /x
-  (it stores psfx_on=1 in their browser). Pages keep their own server-rendered content, URLs and SEO;
-  search engines and normal visitors never get this frame.
+  X-style frame around every existing page (default for everyone; psfx_on=0 = classic site chosen in Settings,
+  psfx_on=1 = also send / to the /x app). Pages keep their own server-rendered content, URLs, links and SEO:
+  only styling changes, and the footer links stay visible.
 */
 const P: Record<string, string> = {
   home: 'M3 10.2 12 3l9 7.2V20a1 1 0 0 1-1 1h-5.5v-6.5h-5V21H4a1 1 0 0 1-1-1z',
@@ -40,13 +40,13 @@ export function XChrome() {
   const [hide, setHide] = useState(false);
 
   useEffect(() => {
-    let enabled = false;
-    try { enabled = localStorage.getItem('psfx_on') === '1'; } catch {}
+    let enabled = true, app = false;
+    try { const v = localStorage.getItem('psfx_on'); enabled = v !== '0'; app = v === '1'; } catch {}
     const skip = SKIP.some((s) => path === s || path.startsWith(s + '/'));
     const root = document.documentElement;
-    if (enabled && path === '/') { router.replace('/x'); return; }
-    if (enabled && path === '/requests') { router.replace('/x?v=requests'); return; }
-    if (enabled && path === '/request-quote') {
+    if (app && path === '/') { router.replace('/x'); return; }
+    if (app && path === '/requests') { router.replace('/x?v=requests'); return; }
+    if (app && path === '/request-quote') {
       const u = new URLSearchParams(location.search);
       router.replace('/x?v=request&q=' + encodeURIComponent([u.get('service') || '', '', u.get('country') || '', u.get('port') || ''].join('|')));
       return;
@@ -72,7 +72,7 @@ export function XChrome() {
     return () => window.removeEventListener('scroll', onScroll);
   }, [on]);
 
-  if (!on) return null;
+  if (!on) return <style>{CSS}</style>;
   const back = () => { if (history.length > 1) history.back(); else router.push('/x'); };
   return (
     <>
@@ -99,7 +99,7 @@ html[data-psfxon]{--xbg:#fff;--xfg:#0f1419;--xmu:#536471;--xln:#eff3f4;--xbx:rgb
 html[data-psfxon][data-psfx=dark]{--xbg:#000;--xfg:#e7e9ea;--xmu:#71767b;--xln:#2f3336;--xbx:rgba(226,181,77,.38);--xhb:rgba(226,181,77,.10)}
 html[data-psfxon]:root,html[data-psfxon]:root[data-theme]{--bg:var(--xbg);--bg2:var(--xbg);--card:var(--xbg);--ink:var(--xfg);--ink2:var(--xfg);--ink3:var(--xmu);--line:var(--xbx);--acc:var(--xfg);--acc-h:var(--xfg);--on-acc:var(--xbg);--shadow:none;--font-ui:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--font-display:var(--font-ui)}
 html[data-psfxon] body{background:var(--xbg)!important;color:var(--xfg);font-family:var(--font-ui)!important;-webkit-font-smoothing:antialiased;overflow-x:clip;overflow-y:visible}
-html[data-psfxon] .psf-header,html[data-psfxon] .psf-footer,html[data-psfxon] .bn,html[data-psfxon] .bn-space,html[data-psfxon] .mf-bar{display:none!important}
+html[data-psfxon] .psf-header,html[data-psfxon] .bn,html[data-psfxon] .bn-space,html[data-psfxon] .mf-bar{display:none!important}
 .xc-top,.xc-bot{position:fixed;left:0;right:0;z-index:950;background:var(--xbg);transition:transform .2s ease}
 .xc-top{top:0;height:53px;display:flex;align-items:center;gap:20px;padding:0 16px;border-bottom:1px solid var(--xln);background:color-mix(in srgb,var(--xbg) 85%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
 .xc-top.hid{transform:translateY(-100%)}
