@@ -623,14 +623,16 @@ export function XApp({ items, providers, trending, listed, joined }: { items: Fe
             </>) : (<>
               <b>{sheet === 'ios' ? 'Add PortServiceFinder to your Home Screen' : 'First add the app to your Home Screen'}</b>
               <p className="x-mu" style={{ marginBottom: 8 }}>{sheet === 'ios' ? 'iPhone installs web apps from Safari in two taps:' : 'On iPhone, notifications work once the app is on your Home Screen:'}</p>
-              <div className="x-step2"><span>1</span><p>Tap the <b>Share</b> button <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" style={{ verticalAlign: -2 }}><path d="M12 3.5v12M7.5 8 12 3.5 16.5 8M4.5 14v5.5a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1V14" /></svg> in Safari’s toolbar</p></div>
-              <div className="x-step2"><span>2</span><p>Scroll down, choose <b>Add to Home Screen</b>, then <b>Add</b></p></div>
+              <div className="x-step2"><span>1</span><p>Close this box, then tap Safari’s own <b>Share</b> button <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M12 3.5v12M7.5 8 12 3.5 16.5 8M4.5 14v5.5a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1V14" /></svg> at the bottom of the screen</p></div>
+              <div className="x-step2"><span>2</span><p>Scroll down the list and tap <b>Add to Home Screen</b>, then <b>Add</b></p></div>
+              <p className="x-mu sm" style={{ marginTop: 2 }}>Apple does not let websites do this step for you. It takes 2 taps in Safari.</p>
               {sheet === 'iospush' && <div className="x-step2"><span>3</span><p>Open PortServiceFinder from your Home Screen and tap <b>Turn on notifications</b></p></div>}
             </>)) : (<>
               <b>Install PortServiceFinder</b>
               <p className="x-mu">{inApp() ? <>You are in {inApp()}’s built-in browser. Tap <b>⋮</b> at the top right, choose <b>Open in Chrome</b>, then in Chrome’s menu (⋮) choose <b>Install app</b> or <b>Add to Home screen</b>.</> : <>Open your browser menu (⋮) and choose <b>Install app</b> or <b>Add to Home screen</b>.</>}</p>
             </>)}
             <button className="x-btn ol full" onClick={() => setSheet('')}>Got it</button>
+            {(sheet === 'ios' || sheet === 'iospush') && !inApp() && <div className="x-ios-arrow">Safari’s Share button is below<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M12 4v15M6 13l6 6 6-6" /></svg></div>}
           </div>
         </div>
       )}
@@ -1542,7 +1544,9 @@ body:has(.xapp){overscroll-behavior-y:contain}
 .x-ff{display:flex;gap:18px}
 .x-sheet{position:fixed;inset:0;background:var(--ov);z-index:85;display:flex;align-items:flex-end;justify-content:center;animation:xf .2s}
 .x-sheet>div{width:100%;max-width:600px;background:var(--bg);border-radius:16px 16px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:4px}
-.x-sheet b{font-size:19px;margin-bottom:8px}.x-sheet a{display:flex;align-items:center;gap:16px;padding:14px 4px;font-size:17px;font-weight:600}
+.x-sheet>div>b{font-size:19px;margin-bottom:8px}.x-step2 svg{display:inline-block!important;vertical-align:-3px;margin:0 2px}
+.x-ios-arrow{display:flex;flex-direction:column;align-items:center;gap:2px;margin-top:6px;color:var(--acb);font-weight:700;font-size:14px}.x-ios-arrow svg{display:block;animation:xbounce 1s ease-in-out infinite}
+@keyframes xbounce{0%,100%{transform:translateY(0)}50%{transform:translateY(8px)}}.x-sheet a{display:flex;align-items:center;gap:16px;padding:14px 4px;font-size:17px;font-weight:600}
 .x-form{padding:4px 16px 24px;display:flex;flex-direction:column;gap:18px}
 .x-form label{display:flex;flex-direction:column;gap:6px;border-bottom:1px solid var(--ln);padding-bottom:10px}
 .x-form label>span{font-weight:700;font-size:15px}
