@@ -48,7 +48,7 @@ const FAQ = [
   },
   {
     q: 'How do companies get listed?',
-    a: 'Any ship agent, shipchandler or marine service company can create a listing for the ports it serves. Listing is free during our launch period. After the launch period, listings will cost $49.90 a month or $499.90 a year.',
+    a: 'Any ship agent, shipchandler or marine service company can create a listing for the ports it serves. Listing is free.',
   },
   {
     q: 'Do you check the companies?',
@@ -108,7 +108,7 @@ export default async function Home() {
               ))}
             </div>
           )}
-          <p className="j-sub">Ship agents, shipchandlers and marine service companies are listing their ports now. Listing is free during our launch period.</p>
+          <p className="j-sub">Ship agents, shipchandlers and marine service companies are listing their ports now. Listing is free.</p>
           <Link href="/for-providers/signup" className="btn gold j-cta">
             List<span className="j-long"> your company</span> free →
           </Link>
@@ -284,7 +284,7 @@ export default async function Home() {
             <h2>Your competitors are listing here. Are you?</h2>
             <p>
               {stats.last30 > 0 ? `${stats.last30} companies joined in the last 30 days. ` : ''}
-              Get a company page operators find by port, a listing on every port you serve and a card to share on LinkedIn. Free during our launch period.
+              Get a company page operators find by port, a listing on every port you serve and a card to share on LinkedIn. Listing is free.
             </p>
           </div>
           <div className="join-cta">

@@ -115,6 +115,6 @@ A: Open the [Los Angeles and Long Beach port page](/ports/los-angeles), pick a c
 
 **Q: Is it free to find providers in Los Angeles and Long Beach on PortServiceFinder?**
 
-A: Yes. Searching and contacting providers is free for operators, and listing is free for providers during our launch period.
+A: Yes. Searching and contacting providers is free for operators, and listing is free for providers.
 `,
 };

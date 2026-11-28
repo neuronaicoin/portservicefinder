@@ -111,6 +111,6 @@ A: Keep company details consistent across your website and trusted listings, and
 
 ## A quick win
 
-[List your company free on PortServiceFinder](/for-providers/signup). You get a company page linked to your website and a place on every port page you serve, where operators search by port. Free during our launch period.
+[List your company free on PortServiceFinder](/for-providers/signup). You get a company page linked to your website and a place on every port page you serve, where operators search by port.
 `,
 };

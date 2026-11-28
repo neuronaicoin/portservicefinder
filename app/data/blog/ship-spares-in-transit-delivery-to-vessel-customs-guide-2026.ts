@@ -103,6 +103,6 @@ A: The agent can forward them to the next port, which costs more. That's why ear
 
 ## For agents, forwarders and chandlers
 
-If you handle spares clearance and delivery to ships, [list your company free on PortServiceFinder](/for-providers/signup) so operators find you port by port. Free during our launch period.
+If you handle spares clearance and delivery to ships, [list your company free on PortServiceFinder](/for-providers/signup) so operators find you port by port.
 `,
 };

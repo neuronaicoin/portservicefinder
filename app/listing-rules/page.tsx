@@ -102,7 +102,7 @@ export default function ListingRules() {
 
             <h2>4. Pricing and One Listing Per Business</h2>
 
-            <p>Listing is free during our launch period. After the launch period, listings will cost $49.90/month or $499.90/year. We will email listed providers before any paid plan starts.</p>
+            <p>Listing is free. No card is needed and nothing is charged.</p>
 
             <div className="warning-box">
               <strong>One listing per business:</strong> creating several accounts for the same underlying business (using different company names, email addresses or owners) may lead to:
@@ -206,8 +206,7 @@ export default function ListingRules() {
               <li>Material violation of our <Link href="/terms">Terms of Service</Link></li>
               <li>Repeated complaints from users that we are unable to resolve</li>
               <li>Fraudulent claims or attempts to manipulate the platform</li>
-              <li>Non-payment of subscription fees (after the launch period) once any grace period has passed</li>
-              <li>Court order, regulatory action, or legal requirement</li>
+                            <li>Court order, regulatory action, or legal requirement</li>
             </ul>
 
             <p>If we remove a listing for a violation, fees already paid are not refunded.</p>

@@ -115,6 +115,6 @@ A: Open the [Tianjin port page](/ports/tianjin), pick a company and contact it d
 
 **Q: Is it free to find providers in Tianjin on PortServiceFinder?**
 
-A: Yes. Searching and contacting providers is free for operators, and listing is free for providers during our launch period.
+A: Yes. Searching and contacting providers is free for operators, and listing is free for providers.
 `,
 };

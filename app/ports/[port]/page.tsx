@@ -81,7 +81,7 @@ export default async function PortPage({ params }: { params: Promise<{ port: str
           { q: `What is the maximum draft at ${port.name}?`, a: `Typically about ${dir.maxDraftM} m, depending on the berth and terminal. Your agent confirms the figure for your berth.` },
         ]
       : []),
-    { q: `I provide marine services in ${port.name}. How do I get listed?`, a: 'Create your company listing for the ports you serve. Listing is free during our launch period; after it, $49.90 a month or $499.90 a year.' },
+    { q: `I provide marine services in ${port.name}. How do I get listed?`, a: 'Create your company listing for the ports you serve. Listing is free.' },
   ];
 
   const ld = [
@@ -199,7 +199,7 @@ export default async function PortPage({ params }: { params: Promise<{ port: str
                 <span className="pulse-dot" aria-hidden="true" /> {demand.length} operator {demand.length === 1 ? 'search or request' : 'searches and requests'} for {port.name} in the last 60 days
               </p>
             )}
-            <p>Operators search by port. Your listing appears here and on its own company page you can share. Free during our launch period.</p>
+            <p>Operators search by port. Your listing appears here and on its own company page you can share. Listing is free.</p>
           </div>
           <Link href="/for-providers/signup" className="btn gold">
             List your company free

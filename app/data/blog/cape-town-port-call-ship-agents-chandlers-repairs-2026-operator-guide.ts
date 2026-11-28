@@ -102,6 +102,6 @@ A: Search [Cape Town on PortServiceFinder](/ports/cape-town) and contact compani
 
 ## For providers in Cape Town
 
-If you are a ship agent, chandler, repair contractor, diver or surveyor in Cape Town, [list your company free on PortServiceFinder](/for-providers/signup) and appear on the Cape Town page that operators search. Free during our launch period.
+If you are a ship agent, chandler, repair contractor, diver or surveyor in Cape Town, [list your company free on PortServiceFinder](/for-providers/signup) and appear on the Cape Town page that operators search.
 `,
 };

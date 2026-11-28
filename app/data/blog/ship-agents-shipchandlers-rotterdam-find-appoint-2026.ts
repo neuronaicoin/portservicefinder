@@ -119,6 +119,6 @@ A: Open the [Rotterdam port page](/ports/rotterdam), pick a company and contact 
 
 **Q: Is it free to find providers in Rotterdam on PortServiceFinder?**
 
-A: Yes. Searching and contacting providers is free for operators, and listing is free for providers during our launch period.
+A: Yes. Searching and contacting providers is free for operators, and listing is free for providers.
 `,
 };

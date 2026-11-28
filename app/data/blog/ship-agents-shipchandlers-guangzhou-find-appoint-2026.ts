@@ -115,6 +115,6 @@ A: Open the [Guangzhou port page](/ports/guangzhou), pick a company and contact 
 
 **Q: Is it free to find providers in Guangzhou on PortServiceFinder?**
 
-A: Yes. Searching and contacting providers is free for operators, and listing is free for providers during our launch period.
+A: Yes. Searching and contacting providers is free for operators, and listing is free for providers.
 `,
 };

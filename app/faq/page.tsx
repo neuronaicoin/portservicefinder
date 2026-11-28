@@ -6,7 +6,7 @@ import { SiteFooter } from '@/components/SiteFooter';
 export const metadata: Metadata = {
   title: 'FAQ: Vessel Operators and Providers',
   description:
-    'Answers about PortServiceFinder: free search for vessel operators, how listings work, launch-period pricing for providers, payments and where we are based.',
+    'Answers about PortServiceFinder: free search for vessel operators, free listings for providers, how listings work and where we are based.',
   alternates: { canonical: '/faq' },
 };
 
@@ -50,15 +50,11 @@ const FAQ_DATA: FAQCategory[] = [
     items: [
       {
         q: 'How much does it cost to list my business?',
-        a: 'Listing is free during our launch period. After the launch period, listings will cost $49.90/month or $499.90/year. We never take a commission on any job you win through the platform.',
-      },
-      {
-        q: 'What happens when the launch period ends?',
-        a: 'We will email every listed provider before it ends. You choose whether to continue on a paid plan; you are never moved to one automatically, and you can remove your listing at any time.',
+        a: 'Listing is free. We never take a commission on any job you win through the platform.',
       },
       {
         q: 'What does "founding member" mean?',
-        a: 'Providers who list during the launch period are our founding members. They are the first companies operators see at their ports while the directory grows.',
+        a: 'Providers who list now are our founding members. They are the first companies operators see at their ports while the directory grows.',
       },
       {
         q: 'How do I get the Verified badge?',
@@ -79,19 +75,11 @@ const FAQ_DATA: FAQCategory[] = [
     items: [
       {
         q: 'When am I charged?',
-        a: 'Not during the launch period: listing is free and we do not ask for card details. Charges only start if you choose a paid plan after the launch period ends, and we will tell you before that happens.',
-      },
-      {
-        q: 'Which payment methods will you accept?',
-        a: 'We will publish the accepted payment methods and email listed providers before paid plans start.',
-      },
-      {
-        q: 'Can I switch between monthly and annual?',
-        a: 'Yes. Once paid plans are live you can move from monthly to annual at any time. Moving from annual to monthly takes effect at the end of your annual period.',
+        a: 'You are not charged. Listing is free and we do not ask for card details.',
       },
       {
         q: 'What is your refund policy?',
-        a: 'Refunds apply to paid subscriptions after the launch period, as set out in our Refund Policy. You can cancel at any time and your listing stays active until the end of the period you paid for.',
+        a: 'Listing is free, so there is nothing to refund. You can remove your listing at any time. See our Refund Policy for details.',
       },
     ],
   },

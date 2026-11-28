@@ -135,6 +135,6 @@ A: Search [ship agents in Port Said](/ports/port-said/ship-agent) or [Suez](/por
 
 ## For agents and chandlers in Port Said and Suez
 
-Operators increasingly start their search online, port by port, before they ask colleagues for a name. If your company handles transits, husbandry or ship supply in Port Said, Suez, Port Fouad, East Port Said or Adabiya, [list your company free on PortServiceFinder](/for-providers/signup) and appear on the Port Said and Suez pages operators use. Listing is free during our launch period.
+Operators increasingly start their search online, port by port, before they ask colleagues for a name. If your company handles transits, husbandry or ship supply in Port Said, Suez, Port Fouad, East Port Said or Adabiya, [list your company free on PortServiceFinder](/for-providers/signup) and appear on the Port Said and Suez pages operators use. Listing is free.
 `,
 };

@@ -113,6 +113,6 @@ A: Open the [Tanjung Pelepas port page](/ports/tanjung-pelepas), pick a company 
 
 **Q: Is it free to find providers in Tanjung Pelepas on PortServiceFinder?**
 
-A: Yes. Searching and contacting providers is free for operators, and listing is free for providers during our launch period.
+A: Yes. Searching and contacting providers is free for operators, and listing is free for providers.
 `,
 };

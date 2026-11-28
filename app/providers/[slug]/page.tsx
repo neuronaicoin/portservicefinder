@@ -251,7 +251,7 @@ export default async function ProviderPage({ params }: { params: Promise<{ slug:
 
             <section className="card cta">
               <h2>Get a free company page like this</h2>
-              <p className="small">Your own page with services, ports and direct contact buttons, listed on every port you serve. Free during our launch period.</p>
+              <p className="small">Your own page with services, ports and direct contact buttons, listed on every port you serve. Listing is free.</p>
               <Link href="/for-providers/signup" className="btn gold">
                 Create my free page
               </Link>

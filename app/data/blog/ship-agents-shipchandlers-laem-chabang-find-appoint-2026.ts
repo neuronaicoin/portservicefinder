@@ -111,6 +111,6 @@ A: Open the [Laem Chabang port page](/ports/bangkok-laem-chabang), pick a compan
 
 **Q: Is it free to find providers in Laem Chabang on PortServiceFinder?**
 
-A: Yes. Searching and contacting providers is free for operators, and listing is free for providers during our launch period.
+A: Yes. Searching and contacting providers is free for operators, and listing is free for providers.
 `,
 };

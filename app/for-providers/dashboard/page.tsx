@@ -170,7 +170,7 @@ export default function ProviderDashboardPage() {
           <div style={{ ...cardStyle, background: "color-mix(in srgb, var(--ok) 10%, transparent)", borderColor: "color-mix(in srgb, var(--ok) 35%, transparent)", padding: "16px 20px", marginBottom: 18 }}>
             <span style={{ color: "var(--ok)", fontWeight: 700, fontSize: 15 }}>Your listing is live</span>
             <p style={{ color: "var(--ink2)", fontSize: 13, marginTop: 4 }}>
-              Vessel operators searching your ports can now find and contact you directly. Listing is free during our launch period; we will email you before that changes.
+              Vessel operators searching your ports can now find and contact you directly. Listing is free.
             </p>
           </div>
         )}

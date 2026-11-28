@@ -117,6 +117,6 @@ A: Open the [Shanghai port page](/ports/shanghai), pick a company and contact it
 
 **Q: Is it free to find providers in Shanghai on PortServiceFinder?**
 
-A: Yes. Searching and contacting providers is free for operators, and listing is free for providers during our launch period.
+A: Yes. Searching and contacting providers is free for operators, and listing is free for providers.
 `,
 };

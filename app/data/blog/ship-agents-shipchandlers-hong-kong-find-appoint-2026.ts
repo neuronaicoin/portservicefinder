@@ -119,6 +119,6 @@ A: Open the [Hong Kong port page](/ports/hong-kong), pick a company and contact 
 
 **Q: Is it free to find providers in Hong Kong on PortServiceFinder?**
 
-A: Yes. Searching and contacting providers is free for operators, and listing is free for providers during our launch period.
+A: Yes. Searching and contacting providers is free for operators, and listing is free for providers.
 `,
 };

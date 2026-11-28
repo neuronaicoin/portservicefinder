@@ -90,6 +90,6 @@ A: On PortServiceFinder, the [Port requests](/requests) page shows live demand b
 
 **Q: How do I get listed?**
 
-A: [Create your free company page](/for-providers/signup). It takes a few minutes and is free during our launch period.
+A: [Create your free company page](/for-providers/signup). It takes a few minutes and is free.
 `,
 };

@@ -60,7 +60,7 @@ export function buildShareEmail(p: ListedProvider) {
 <p style="color:#3a4a5c;font-size:15px;line-height:1.6;margin:0 0 10px"><img src="${siteConfig.url}/badge-listed.png" width="190" height="52" alt="Listed on PortServiceFinder" style="vertical-align:middle"></p>
 <p style="color:#3a4a5c;font-size:14px;line-height:1.6;margin:0 0 8px">Copy the badge code from your <a href="${dash}" style="color:#0b5cad">dashboard</a> and paste it on your website. It links to your company page.</p>
 </div>
-<div style="padding:16px 26px 24px;border-top:1px solid #eef1f5;margin-top:14px;font-size:12.5px;color:#8593a3;line-height:1.5">Listing is free during our launch period. You can update your listing at any time from your dashboard.<br>PortServiceFinder &middot; London, United Kingdom</div>
+<div style="padding:16px 26px 24px;border-top:1px solid #eef1f5;margin-top:14px;font-size:12.5px;color:#8593a3;line-height:1.5">Listing is free. You can update your listing at any time from your dashboard.<br>PortServiceFinder &middot; London, United Kingdom</div>
 </div></body></html>`;
   const plain = `${first ? `Hi ${first},\n\n` : ''}${p.name} is now listed on PortServiceFinder. Your company page: ${url}
 
@@ -71,7 +71,7 @@ ${text} ${url}
 
 Add the "Listed on PortServiceFinder" badge to your website: copy the code from your dashboard, ${dash}
 
-Listing is free during our launch period.
+Listing is free.
 PortServiceFinder, London, United Kingdom`;
   return { subject: `${p.name} is now live on PortServiceFinder`, html, text: plain, url };
 }

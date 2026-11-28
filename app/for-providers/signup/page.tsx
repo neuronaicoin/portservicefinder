@@ -86,8 +86,7 @@ export default function ProviderSignupPage() {
             List your company free
           </h1>
           <p style={{ color: "var(--ink2)", fontSize: 15, lineHeight: 1.6 }}>
-            Listing is free during our launch period. After the launch period, listings will cost $49.90/month or $499.90/year. No card
-            needed now.
+            Listing is free. No card needed.
           </p>
         </div>
 

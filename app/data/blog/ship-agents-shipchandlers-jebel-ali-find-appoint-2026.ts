@@ -119,6 +119,6 @@ A: Open the [Jebel Ali port page](/ports/dubai-jebel-ali), pick a company and co
 
 **Q: Is it free to find providers in Jebel Ali on PortServiceFinder?**
 
-A: Yes. Searching and contacting providers is free for operators, and listing is free for providers during our launch period.
+A: Yes. Searching and contacting providers is free for operators, and listing is free for providers.
 `,
 };

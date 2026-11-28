@@ -112,17 +112,14 @@ export async function POST(request: Request) {
           console.error('resend_api_key not found in app_secrets table');
         } else {
 
-        const planLabel = plan === 'monthly' ? 'Monthly ($49.90/month)' : 'Annual ($499.90/year)';
+        const planLabel = 'free listing';
         const firstName = (contact_person || company_name || 'there').split(' ')[0];
         const emailHtml =
           '<div style="font-family:Arial,sans-serif;max-width:560px">' +
           '<h2 style="color:#0d1030">Thanks for listing with PortServiceFinder</h2>' +
           '<p>Hi ' + firstName + ',</p>' +
           '<p>Thanks for signing up <b>' + company_name + '</b> on PortServiceFinder. Your listing is saved and our team will activate it shortly.</p>' +
-          '<p>You selected the <b>' + planLabel + '</b> plan. Listing is free during our launch period, so there is nothing to pay now.</p>' +
-          '<p style="background:#f4f4f4;padding:12px;border-radius:8px;font-size:13px;">' +
-          'After the launch period, listings will cost $49.90/month or $499.90/year. We will email you before the launch period ends, and nothing is charged unless you choose to continue on a paid plan. If you have questions, just reply to this email.' +
-          '</p>' +
+          '<p>Listing is free, so there is nothing to pay. If you have questions, just reply to this email.</p>' +
           '<p style="color:#888;font-size:12px;margin-top:18px">You are receiving this because you signed up your business on portservicefinder.com.</p>' +
           '</div>';
 
@@ -138,7 +135,7 @@ export async function POST(request: Request) {
             to: [email],
             subject: 'Your PortServiceFinder listing: next steps',
             html: emailHtml,
-            text: 'Thanks for signing up ' + company_name + ' on PortServiceFinder. You selected the ' + planLabel + ' plan. Your listing is saved and our team will activate it shortly. Listing is free during our launch period, so there is nothing to pay now. After the launch period, listings will cost $49.90/month or $499.90/year. We will email you before the launch period ends, and nothing is charged unless you choose a paid plan. Questions: reply to this email.',
+            text: 'Thanks for signing up ' + company_name + ' on PortServiceFinder. Your listing is saved and our team will activate it shortly. Listing is free, so there is nothing to pay. Questions: reply to this email.',
           }),
         });
         const customerRespBody = await customerResp.text();

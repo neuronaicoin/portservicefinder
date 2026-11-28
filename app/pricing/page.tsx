@@ -6,7 +6,7 @@ import { SiteFooter } from '@/components/SiteFooter';
 export const metadata: Metadata = {
   title: 'Pricing for Providers',
   description:
-    'Listing on PortServiceFinder is free during our launch period. After it, listings cost $49.90/month or $499.90/year. No commission. Free for vessel operators.',
+    'Listing on PortServiceFinder is free for ship agents, shipchandlers and marine service companies. No commission. Free for vessel operators.',
   alternates: { canonical: '/pricing' },
 };
 
@@ -45,22 +45,22 @@ export default function PricingPage() {
       <SiteHeader />
       <main className="pr">
         <p className="eyebrow">Pricing</p>
-        <h1>Free to list during our launch period</h1>
+        <h1>Free to list</h1>
         <p className="lede">
-          Listing is free during our launch period. After the launch period, listings will cost $49.90/month or $499.90/year. Searching
+          Listing is free. Searching
           and contacting providers is always free for vessel operators, and we never take a commission.
         </p>
 
         <div className="plans">
           <div className="card now">
-            <div className="k">Now, during the launch period</div>
+            <div className="k">Listing</div>
             <div className="amt">$0</div>
             <div className="sub">No card needed. Everything below is included.</div>
           </div>
           <div className="card">
-            <div className="k">After the launch period</div>
-            <div className="amt">$49.90<span style={{ fontSize: 15, fontWeight: 500, color: 'var(--ink3)' }}>/month</span></div>
-            <div className="sub">or $499.90/year. We email you before anything changes.</div>
+            <div className="k">Commission</div>
+            <div className="amt">0%</div>
+            <div className="sub">Operators contact you directly. We never take a cut.</div>
           </div>
         </div>
 
@@ -81,7 +81,7 @@ export default function PricingPage() {
         </Link>
 
         <p className="note">
-          Providers who join during the launch period are our founding members. You will not be moved to a paid plan without choosing one,
+          Providers who join now are our founding members. Listing is free, no card is needed,
           and you can remove your listing at any time. Details are in our <Link href="/terms">Terms</Link> and{' '}
           <Link href="/refund-policy">Refund Policy</Link>.
         </p>

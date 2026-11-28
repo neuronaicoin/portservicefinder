@@ -106,6 +106,6 @@ A: Usually through local ship agents and by being visible where operators search
 
 **Q: How do I get listed for my port?**
 
-A: [Create your free company page](/for-providers/signup). It takes a few minutes and is free during our launch period.
+A: [Create your free company page](/for-providers/signup). It takes a few minutes and is free.
 `,
 };

@@ -113,6 +113,6 @@ A: Open the [Xiamen port page](/ports/xiamen), pick a company and contact it dir
 
 **Q: Is it free to find providers in Xiamen on PortServiceFinder?**
 
-A: Yes. Searching and contacting providers is free for operators, and listing is free for providers during our launch period.
+A: Yes. Searching and contacting providers is free for operators, and listing is free for providers.
 `,
 };

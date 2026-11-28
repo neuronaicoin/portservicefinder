@@ -60,7 +60,7 @@ Do these and you will be visible in the exact moment operators are choosing. To 
 
 **Q: Does it cost anything to list on PortServiceFinder?**
 
-A: No. Listing is free during the launch period and there is no commission on any job.
+A: No. Listing is free and there is no commission on any job.
 
 **Q: I already have a website. Why list in a directory too?**
 

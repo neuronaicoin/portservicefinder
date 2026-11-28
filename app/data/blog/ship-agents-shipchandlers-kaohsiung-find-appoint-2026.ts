@@ -113,6 +113,6 @@ A: Open the [Kaohsiung port page](/ports/kaohsiung), pick a company and contact 
 
 **Q: Is it free to find providers in Kaohsiung on PortServiceFinder?**
 
-A: Yes. Searching and contacting providers is free for operators, and listing is free for providers during our launch period.
+A: Yes. Searching and contacting providers is free for operators, and listing is free for providers.
 `,
 };

@@ -113,6 +113,6 @@ A: Local knowledge, a named person on duty and fast, honest PDAs. Many operators
 
 ## Get in front of operators this week
 
-[List your agency free on PortServiceFinder](/for-providers/signup). Add every port you cover, your services and a direct contact. Operators find you by port and contact you directly, with no commission on any appointment. Free during our launch period.
+[List your agency free on PortServiceFinder](/for-providers/signup). Add every port you cover, your services and a direct contact. Operators find you by port and contact you directly, with no commission on any appointment.
 `,
 };

@@ -92,6 +92,6 @@ A: Every port and anchorage you genuinely serve, and no more.
 
 ## Start with the free one that takes three minutes
 
-[List your company free on PortServiceFinder](/for-providers/signup): one listing, every port you serve, a shareable company page, and direct contact from operators with no commission. Free during our launch period.
+[List your company free on PortServiceFinder](/for-providers/signup): one listing, every port you serve, a shareable company page, and direct contact from operators with no commission.
 `,
 };

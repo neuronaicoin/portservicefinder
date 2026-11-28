@@ -96,6 +96,6 @@ A: Yes. Searching and contacting providers is free for operators, and no commiss
 
 ## Are you a ship agent?
 
-Operators are searching port by port. [List your agency free on PortServiceFinder](/for-providers/signup) and appear on every port page you serve. Free during our launch period.
+Operators are searching port by port. [List your agency free on PortServiceFinder](/for-providers/signup) and appear on every port page you serve.
 `,
 };

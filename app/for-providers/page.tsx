@@ -6,11 +6,11 @@ import { SiteFooter } from '@/components/SiteFooter';
 export const metadata: Metadata = {
   title: 'List Your Maritime Company Free',
   description:
-    'Ship agents, shipchandlers and marine service companies: list free during our launch period. Appear on your port pages and get a shareable company page.',
+    'Ship agents, shipchandlers and marine service companies: list free. Appear on your port pages and get a shareable company page.',
   alternates: { canonical: '/for-providers' },
 };
 
-const PRICING_LINE = 'Listing is free during our launch period. After the launch period, listings will cost $49.90/month or $499.90/year.';
+const PRICING_LINE = 'Listing is free. No card, no commission.';
 
 const BENEFITS = [
   {
@@ -55,15 +55,15 @@ const WHO = [
 const FAQ = [
   {
     q: 'What does it cost?',
-    a: `${PRICING_LINE} We will email you before the launch period ends, and you are never moved to a paid plan without choosing one.`,
+    a: `${PRICING_LINE}`,
   },
   {
     q: 'Do I need a credit card to sign up?',
-    a: 'No. We do not ask for payment details during the launch period.',
+    a: 'No. We do not ask for payment details.',
   },
   {
     q: 'What does founding member mean?',
-    a: 'Companies that list during the launch period are our founding members: the first providers operators see at their ports while the directory grows.',
+    a: 'Companies that list now are our founding members: the first providers operators see at their ports while the directory grows.',
   },
   {
     q: 'How many ports can I list?',
@@ -139,7 +139,7 @@ export default function ForProvidersPage() {
         <p className="eyebrow">For ship agents, shipchandlers and marine service companies</p>
         <h1>Be the company operators find when they search your port</h1>
         <p className="lede">
-          Vessel operators use PortServiceFinder to find providers by port. List your company free during our launch period and join as a
+          Vessel operators use PortServiceFinder to find providers by port. List your company free and join as a
           founding member.
         </p>
         <ul className="points">
@@ -213,8 +213,7 @@ export default function ForProvidersPage() {
             <div>
               <h2 id="price">Free for founding members</h2>
               <p className="price">
-                <strong>{PRICING_LINE}</strong> We will email you before the launch period ends, and you are never moved to a paid plan
-                without choosing one.
+                <strong>{PRICING_LINE}</strong> Operators contact you directly.
               </p>
             </div>
             <div>
@@ -250,7 +249,7 @@ export default function ForProvidersPage() {
         <section>
           <div className="final">
             <h2>Put your company on your port pages</h2>
-            <p className="sub">Free during the launch period. No card, no commission.</p>
+            <p className="sub">Free. No card, no commission.</p>
             <Link href="/for-providers/signup" className="btn primary gold">
               List your company free
             </Link>

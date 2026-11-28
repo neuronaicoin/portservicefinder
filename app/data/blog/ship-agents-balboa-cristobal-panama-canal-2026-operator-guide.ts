@@ -117,6 +117,6 @@ A: Search [Balboa](/ports/balboa) and [Cristóbal](/ports/cristobal) on PortServ
 
 ## For agents and suppliers in Panama
 
-If your company handles canal transits, husbandry, provisions or technical service at Balboa, Cristóbal, Colón, Manzanillo or Vacamonte, [list your company free on PortServiceFinder](/for-providers/signup). Operators searching those ports see you on the port page and contact you directly. Free during our launch period.
+If your company handles canal transits, husbandry, provisions or technical service at Balboa, Cristóbal, Colón, Manzanillo or Vacamonte, [list your company free on PortServiceFinder](/for-providers/signup). Operators searching those ports see you on the port page and contact you directly.
 `,
 };

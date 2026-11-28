@@ -563,7 +563,7 @@ function Compose({ me, onClose, onPosted }: { me: Me; onClose: () => void; onPos
         <div className="x-cf">
           <textarea autoFocus value={text} onChange={(e) => setText(e.target.value.slice(0, max + 20))} placeholder={me.kind === 'provider' ? 'Share news from your port: a delivery done, a new service, a special offer ⚓' : 'What’s happening in port?'} rows={5} />
           {img && <div className="x-prev"><img src={img.url} alt="" /><button onClick={() => setImg(null)} aria-label="Remove image"><Ico d="close" s={16} w={2.6} /></button></div>}
-          {hasLink && <p className="x-err">Links are available with the gold badge (coming soon).</p>}
+          {hasLink && <p className="x-err">Links are not allowed in posts. Your company page already shows your website.</p>}
           {err && <p className="x-err">{err}</p>}
           <div className="x-ctool">
             <label className="x-ib" aria-label="Add a photo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5" /><circle cx="9" cy="10" r="1.8" /><path d="M20.5 16l-5-5-8.5 8.5" /></svg><input type="file" accept="image/*" hidden onChange={(e) => pick(e.target.files?.[0])} /></label>
@@ -572,7 +572,7 @@ function Compose({ me, onClose, onPosted }: { me: Me; onClose: () => void; onPos
               {left <= 20 && <em>{left}</em>}
             </span>
           </div>
-          <p className="x-mu sm">{me.gold ? 'Gold: up to 600 characters and links.' : 'Up to 160 characters, one photo. Gold badge (coming soon): 600 characters and links.'}</p>
+          <p className="x-mu sm">{me.gold ? 'Up to 600 characters and links.' : 'Up to 160 characters and one photo.'}</p>
         </div>
       </div>
     </div>

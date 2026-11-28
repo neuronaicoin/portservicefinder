@@ -99,6 +99,6 @@ A: Search [Mundra](/ports/mundra) or [Kandla](/ports/kandla) on PortServiceFinde
 
 ## For providers in Gujarat
 
-If you are a ship agent, chandler, technical contractor or surveyor in Mundra, Kandla or nearby ports, [list your company free on PortServiceFinder](/for-providers/signup). Free during our launch period.
+If you are a ship agent, chandler, technical contractor or surveyor in Mundra, Kandla or nearby ports, [list your company free on PortServiceFinder](/for-providers/signup).
 `,
 };

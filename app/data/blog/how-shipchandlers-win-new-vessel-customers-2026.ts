@@ -102,6 +102,6 @@ A: Agents' recommendations, colleagues and online searches by port name. Being l
 
 ## Get listed where buyers search by port
 
-[List your ship supply company free on PortServiceFinder](/for-providers/signup). Add every port you deliver to and your product range, and receive enquiries directly, with no commission. Free during our launch period.
+[List your ship supply company free on PortServiceFinder](/for-providers/signup). Add every port you deliver to and your product range, and receive enquiries directly, with no commission.
 `,
 };

@@ -117,6 +117,6 @@ A: Open the [Ningbo-Zhoushan port page](/ports/ningbo-zhoushan), pick a company 
 
 **Q: Is it free to find providers in Ningbo-Zhoushan on PortServiceFinder?**
 
-A: Yes. Searching and contacting providers is free for operators, and listing is free for providers during our launch period.
+A: Yes. Searching and contacting providers is free for operators, and listing is free for providers.
 `,
 };

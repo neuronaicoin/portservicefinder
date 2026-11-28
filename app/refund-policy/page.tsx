@@ -6,7 +6,7 @@ import { SiteFooter } from '@/components/SiteFooter';
 export const metadata: Metadata = {
   title: 'Refund Policy',
   description:
-    'Refund rules for PortServiceFinder provider subscriptions after the launch period: cancellation, duplicate or mistaken charges, chargebacks and how to ask.',
+    'Refund rules for PortServiceFinder: listing is free, so there is nothing to pay or refund. How we would handle any future paid services.',
   alternates: { canonical: '/refund-policy' },
 };
 
@@ -35,15 +35,13 @@ export default function RefundPolicyPage() {
 
         <div className="box">
           <p>
-            <strong>In short:</strong> listing is free during our launch period, so there is nothing to refund while it lasts. After the
-            launch period, listings will cost $49.90/month or $499.90/year. This policy covers those paid subscriptions.
+            <strong>In short:</strong> listing on PortServiceFinder is free and we collect no payment details, so there is nothing to refund. This policy would only apply to optional paid services we may offer in the future.
           </p>
         </div>
 
         <h2>1. Scope</h2>
         <p>
-          This Refund Policy applies to paid provider subscriptions on PortServiceFinder (&quot;we&quot;, &quot;us&quot;) taken out after
-          the launch period ends. Searching the directory is always free for vessel operators, and free launch-period listings involve no
+          This Refund Policy applies to paid provider subscriptions on PortServiceFinder (&quot;we&quot;, &quot;us&quot;) if we offer them in the future. Searching the directory is always free for vessel operators, and listings are free and involve no
           payment. By starting a paid subscription you (&quot;the Subscriber&quot;) agree to the terms below.
         </p>
 
@@ -57,7 +55,7 @@ export default function RefundPolicyPage() {
           <li>Your business closes or changes its services</li>
         </ul>
         <p>
-          Because listings are free during the launch period, you can see how your listing performs before you decide to pay for anything.
+          Listings are free, so you never pay to be listed.
         </p>
 
         <h2>3. Cancelling</h2>
@@ -101,10 +99,9 @@ export default function RefundPolicyPage() {
           <li>Refusal of future subscriptions</li>
         </ul>
 
-        <h2>6. Launch period</h2>
+        <h2>6. Free listings</h2>
         <p>
-          While the launch period lasts, listings are free and no payment details are collected. We will email every listed provider before
-          the launch period ends. You are never moved to a paid plan without choosing one. See our{' '}
+          Listings are free and no payment details are collected. You are never moved to a paid service without choosing one. See our{' '}
           <Link href="/pricing">pricing page</Link> for the current position.
         </p>
 

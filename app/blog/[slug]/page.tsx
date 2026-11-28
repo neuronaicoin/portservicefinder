@@ -293,7 +293,7 @@ export default async function BlogPostPage({ params }: PageProps) {
                   <h2>List your company where operators search</h2>
                   <p>
                     Operators search PortServiceFinder by port and service and contact providers directly, with no commission.
-                    Listing is free during our launch period. After the launch period, listings will cost $49.90/month or $499.90/year.
+                    Listing is free.
                   </p>
                   <Link href="/for-providers/signup" className="bp-btn pri gold">List your company free</Link>
                 </div>
@@ -321,8 +321,7 @@ export default async function BlogPostPage({ params }: PageProps) {
                 <div className="bp-box">
                   <h2>Are you a marine service provider?</h2>
                   <p>
-                    List your company so operators can find you at the ports you serve. Listing is free during our launch period.
-                    After the launch period, listings will cost $49.90/month or $499.90/year.
+                    List your company so operators can find you at the ports you serve. Listing is free.
                   </p>
                   <Link href="/for-providers/signup" className="bp-btn pri gold">List your company free</Link>
                 </div>

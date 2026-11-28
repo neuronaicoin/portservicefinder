@@ -117,6 +117,6 @@ A: Open the [Antwerp-Bruges port page](/ports/antwerp), pick a company and conta
 
 **Q: Is it free to find providers in Antwerp-Bruges on PortServiceFinder?**
 
-A: Yes. Searching and contacting providers is free for operators, and listing is free for providers during our launch period.
+A: Yes. Searching and contacting providers is free for operators, and listing is free for providers.
 `,
 };

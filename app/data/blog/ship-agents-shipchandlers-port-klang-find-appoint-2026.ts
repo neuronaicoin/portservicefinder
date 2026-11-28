@@ -115,6 +115,6 @@ A: Open the [Port Klang port page](/ports/port-klang), pick a company and contac
 
 **Q: Is it free to find providers in Port Klang on PortServiceFinder?**
 
-A: Yes. Searching and contacting providers is free for operators, and listing is free for providers during our launch period.
+A: Yes. Searching and contacting providers is free for operators, and listing is free for providers.
 `,
 };

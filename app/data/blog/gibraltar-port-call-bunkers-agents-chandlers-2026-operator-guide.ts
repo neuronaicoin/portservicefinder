@@ -102,6 +102,6 @@ A: Search [Gibraltar on PortServiceFinder](/ports/gibraltar) and contact compani
 
 ## For providers in Gibraltar
 
-If you are a ship agent, chandler, bunker surveyor or technical service company in Gibraltar, [list your company free on PortServiceFinder](/for-providers/signup) and appear on the Gibraltar page that operators search. Free during our launch period.
+If you are a ship agent, chandler, bunker surveyor or technical service company in Gibraltar, [list your company free on PortServiceFinder](/for-providers/signup) and appear on the Gibraltar page that operators search.
 `,
 };

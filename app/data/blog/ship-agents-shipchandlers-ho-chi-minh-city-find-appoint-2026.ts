@@ -111,6 +111,6 @@ A: Open the [Ho Chi Minh City port page](/ports/ho-chi-minh-city-cat-lai), pick 
 
 **Q: Is it free to find providers in Ho Chi Minh City on PortServiceFinder?**
 
-A: Yes. Searching and contacting providers is free for operators, and listing is free for providers during our launch period.
+A: Yes. Searching and contacting providers is free for operators, and listing is free for providers.
 `,
 };

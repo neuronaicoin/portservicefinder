@@ -97,6 +97,6 @@ A: Search [Santos](/ports/santos), [Paranaguá](/ports/paranagua) or [Rio Grande
 
 ## For providers in Brazil
 
-If you are a ship agent, chandler, technical contractor or surveyor in a Brazilian port, [list your company free on PortServiceFinder](/for-providers/signup) and appear on the port pages that operators search. Free during our launch period.
+If you are a ship agent, chandler, technical contractor or surveyor in a Brazilian port, [list your company free on PortServiceFinder](/for-providers/signup) and appear on the port pages that operators search.
 `,
 };

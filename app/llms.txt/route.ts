@@ -15,7 +15,7 @@ export async function GET() {
     '> Global directory of ship agents, shipchandlers and marine service companies, searchable port by port (1,200+ ports, 150+ countries, 34 service categories). Free for vessel operators, who contact providers directly; no commission. Based in London, United Kingdom.',
     '',
     `- Companies listed: ${providers.length}; ports with listed companies: ${ports.length}.`,
-    '- Provider listings: free during the launch period; afterwards $49.90/month or $499.90/year.',
+    '- Provider listings: free. No commission.',
     '- Voyage Hub: 41 free browser-based maritime tools (laytime, CII, bunker, distance, TCE, PSC and more).',
     '',
     '## Main pages',

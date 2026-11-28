@@ -5,7 +5,7 @@ import { SiteFooter } from '@/components/SiteFooter';
 
 export const metadata: Metadata = {
   title: 'Terms of Service for Operators and Providers',
-  description: 'Terms for using PortServiceFinder: free search for vessel operators, provider listings, launch-period pricing, cancellation and the law of England and Wales.',
+  description: 'Terms for using PortServiceFinder: free search for vessel operators, provider listings, free listings, cancellation and the law of England and Wales.',
   alternates: { canonical: '/terms' },
 };
 
@@ -79,7 +79,7 @@ export default function TermsOfService() {
             <p>PortServiceFinder is a global maritime services directory that connects vessel operators with verified ship agents, shipchandlers, and marine service providers at ports worldwide. We provide an online platform where:</p>
             <ul>
               <li>Vessel operators, captains, charterers, and maritime professionals can search and discover service providers free of charge.</li>
-              <li>Maritime service providers can list their businesses (free during our launch period, then by paid subscription).</li>
+              <li>Maritime service providers can list their businesses (free, then by paid subscription).</li>
             </ul>
             <p>The information provided when using the Services is not intended for distribution to or use by any person or entity in any jurisdiction or country where such distribution or use would be contrary to law or regulation.</p>
 
@@ -104,12 +104,11 @@ export default function TermsOfService() {
 
             <h2 id="section5">5. Subscriptions and Payments</h2>
             <p>Searching the directory and contacting providers is free for vessel operators.</p>
-            <p>For service providers: <strong>listing is free during our launch period. After the launch period, listings will cost $49.90/month or $499.90/year.</strong> Prices are in US dollars.</p>
-            <p>We will email every listed provider before the launch period ends and before any paid plan starts. No payment details are collected during the launch period, and nothing is charged unless you choose a paid plan.</p>
-            <p>Once you choose a paid plan, you authorize us (or our designated payment processor) to charge your payment method for that plan. Paid subscriptions renew automatically at the end of each billing period unless you cancel before the renewal date. Refunds for paid subscriptions are covered by our <Link href="/refund-policy">Refund Policy</Link>.</p>
+            <p>For service providers: <strong>listing is free.</strong> No payment details are collected and nothing is charged.</p>
+            <p>If we offer optional paid services in the future, we will publish their prices and terms first, and you will only be charged if you choose one. Refunds for any such services are covered by our <Link href="/refund-policy">Refund Policy</Link>.</p>
 
-            <h2 id="section6">6. Launch Period</h2>
-            <p>The launch period is the period during which provider listings are free. We decide when it ends and will give listed providers notice by email in advance. If you do not choose a paid plan when the launch period ends, your listing may be paused or removed; you will not be charged.</p>
+            <h2 id="section6">6. Free Listings</h2>
+            <p>Provider listings are free. You will never be moved to a paid service without choosing one.</p>
             <p>One free listing is allowed per company or business entity. Creating several accounts for the same business may lead to those accounts being merged, suspended or removed.</p>
 
             <h2 id="section7">7. Cancellation</h2>

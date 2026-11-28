@@ -117,6 +117,6 @@ A: Open the [Qingdao port page](/ports/qingdao), pick a company and contact it d
 
 **Q: Is it free to find providers in Qingdao on PortServiceFinder?**
 
-A: Yes. Searching and contacting providers is free for operators, and listing is free for providers during our launch period.
+A: Yes. Searching and contacting providers is free for operators, and listing is free for providers.
 `,
 };

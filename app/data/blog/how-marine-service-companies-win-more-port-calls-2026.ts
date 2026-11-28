@@ -51,7 +51,7 @@ Operators search by port, not by your company name. Your online presence should 
 - **Keep your company details consistent** everywhere: legal name, address, phone, email. Inconsistent details make operators wonder which version is real.
 - **List yourself where operators look.** That includes national association member lists, a Google Business Profile for your office, LinkedIn, and maritime directories that operators search by port.
 
-PortServiceFinder is one of those directories. Operators search it free by port and service category, and contact providers directly. Listing is free during our launch period. After the launch period, listings will cost $49.90/month or $499.90/year. There is no commission on any work you win. You can [create your listing here](/for-providers/signup), and the [for providers page](/for-providers) explains how profiles appear.
+PortServiceFinder is one of those directories. Operators search it free by port and service category, and contact providers directly. Listing is free. There is no commission on any work you win. You can [create your listing here](/for-providers/signup), and the [for providers page](/for-providers) explains how profiles appear.
 
 ## Step 2: Make your profile answer the questions operators ask first
 
@@ -155,7 +155,7 @@ A: It helps when operators use that directory to search by port and service, and
 
 **Q: How much does it cost to list on PortServiceFinder?**
 
-A: Listing is free during our launch period. After the launch period, listings will cost $49.90/month or $499.90/year. There is no commission on work you win through the platform, and operators contact you directly.
+A: Listing is free. There is no commission on work you win through the platform, and operators contact you directly.
 
 **Q: Should a small provider compete on price?**
 

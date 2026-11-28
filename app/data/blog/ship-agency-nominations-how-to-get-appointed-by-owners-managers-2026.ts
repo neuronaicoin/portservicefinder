@@ -95,6 +95,6 @@ A: Usually the owner pays the port costs and agency fee through the disbursement
 
 **Q: Is listing my agency on PortServiceFinder free?**
 
-A: Yes. Listing is free during the launch period, takes about three minutes, and there is no commission on any job. [Create your listing](/for-providers/signup).
+A: Yes. Listing is free, takes about three minutes, and there is no commission on any job. [Create your listing](/for-providers/signup).
 `,
 };
