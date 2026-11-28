@@ -60,6 +60,7 @@ function Flag({ e, s = 16 }: { e?: string; s?: number }) {
   if (!/^[a-z]{2}$/.test(code)) return <span>{e}</span>;
   return <img className="x-flag" src={`https://flagcdn.com/w80/${code}.png`} alt="" width={Math.round(s * 1.4)} height={s} loading="lazy" style={{ width: Math.round(s * 1.4), height: s }} />;
 }
+const inApp = () => { if (typeof navigator === 'undefined') return ''; const u = navigator.userAgent; return /Instagram/i.test(u) ? 'Instagram' : /FBAN|FBAV|FB_IAB/.test(u) ? 'Facebook' : /LinkedInApp/i.test(u) ? 'LinkedIn' : /musical_ly|TikTok|BytedanceWebview/i.test(u) ? 'TikTok' : /Twitter/i.test(u) ? 'X' : /Snapchat/i.test(u) ? 'Snapchat' : /Line\//.test(u) ? 'LINE' : /WhatsApp/i.test(u) ? 'WhatsApp' : /Telegram/i.test(u) ? 'Telegram' : ''; };
 const ini = (n: string) => n.replace(/[^A-Za-z0-9 ]/g, '').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase() || 'PS';
 const OFFICIAL = new Set(['portservicefinder', 'psfdata', 'requests']);
 const PICS = new Map<string, { a?: string; b?: string }>();
@@ -612,15 +613,22 @@ export function XApp({ items, providers, trending, listed, joined }: { items: Fe
       {sheet && (
         <div className="x-sheet" onClick={() => setSheet('')}>
           <div onClick={(e) => e.stopPropagation()}>
-            {sheet === 'ios' || sheet === 'iospush' ? (<>
+            {sheet === 'ios' || sheet === 'iospush' ? (inApp() ? (<>
+              <b>Open in Safari first</b>
+              <p className="x-mu" style={{ marginBottom: 8 }}>You are in {inApp()}’s built-in browser. iPhone only adds apps to the Home Screen from Safari:</p>
+              <div className="x-step2"><span>1</span><p>Tap <b>•••</b> at the top right of this screen</p></div>
+              <div className="x-step2"><span>2</span><p>Choose <b>Open in external browser</b> (or <b>Open in Safari</b>)</p></div>
+              <div className="x-step2"><span>3</span><p>In Safari tap <b>Share</b>, then <b>Add to Home Screen</b></p></div>
+              <button className="x-btn full" style={{ marginTop: 6 }} onClick={() => { try { navigator.clipboard.writeText('https://www.portservicefinder.com/x'); say('Link copied. Paste it in Safari.'); } catch {} }}>Copy link for Safari</button>
+            </>) : (<>
               <b>{sheet === 'ios' ? 'Add PortServiceFinder to your Home Screen' : 'First add the app to your Home Screen'}</b>
               <p className="x-mu" style={{ marginBottom: 8 }}>{sheet === 'ios' ? 'iPhone installs web apps from Safari in two taps:' : 'On iPhone, notifications work once the app is on your Home Screen:'}</p>
-              <div className="x-step2"><span>1</span>Tap the <b>Share</b> button <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M12 3.5v12M7.5 8 12 3.5 16.5 8M4.5 14v5.5a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1V14" /></svg> at the bottom of Safari</div>
-              <div className="x-step2"><span>2</span>Choose <b>Add to Home Screen</b>, then <b>Add</b></div>
-              {sheet === 'iospush' && <div className="x-step2"><span>3</span>Open PortServiceFinder from your Home Screen and tap <b>Turn on notifications</b></div>}
-            </>) : (<>
+              <div className="x-step2"><span>1</span><p>Tap the <b>Share</b> button <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" style={{ verticalAlign: -2 }}><path d="M12 3.5v12M7.5 8 12 3.5 16.5 8M4.5 14v5.5a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1V14" /></svg> in Safari’s toolbar</p></div>
+              <div className="x-step2"><span>2</span><p>Scroll down, choose <b>Add to Home Screen</b>, then <b>Add</b></p></div>
+              {sheet === 'iospush' && <div className="x-step2"><span>3</span><p>Open PortServiceFinder from your Home Screen and tap <b>Turn on notifications</b></p></div>}
+            </>)) : (<>
               <b>Install PortServiceFinder</b>
-              <p className="x-mu">Open your browser menu (⋮) and choose <b>Install app</b> or <b>Add to Home screen</b>.</p>
+              <p className="x-mu">{inApp() ? <>You are in {inApp()}’s built-in browser. Tap <b>⋮</b> at the top right, choose <b>Open in Chrome</b>, then in Chrome’s menu (⋮) choose <b>Install app</b> or <b>Add to Home screen</b>.</> : <>Open your browser menu (⋮) and choose <b>Install app</b> or <b>Add to Home screen</b>.</>}</p>
             </>)}
             <button className="x-btn ol full" onClick={() => setSheet('')}>Got it</button>
           </div>
@@ -1513,7 +1521,7 @@ html[data-psfx=dark] .xapp{--bx:rgba(226,181,77,.38);--hb:rgba(226,181,77,.10);-
 .x-bdot{position:absolute;top:-2px;right:-4px;width:10px;height:10px;border-radius:50%;background:#1d9bf0;border:2px solid var(--bg)}
 .x-me{position:relative;overflow:visible!important}.x-bdot.av{top:-1px;right:-1px;z-index:2}
 .x-trl{display:inline-block;color:#1d9bf0!important;font-size:14px;margin-top:4px}
-.x-step2{display:flex;align-items:center;gap:10px;padding:10px 0;font-size:16px;flex-wrap:wrap}.x-step2>span{width:26px;height:26px;border-radius:50%;background:var(--acb);color:#0d1b4a;display:grid;place-items:center;font-weight:800;flex:none}
+.x-step2{display:flex;align-items:flex-start;gap:12px;padding:9px 0;font-size:16px;line-height:22px}.x-step2 p{margin:0;flex:1;min-width:0}.x-step2 p b{font-weight:800}.x-step2>span{width:26px;height:26px;border-radius:50%;background:var(--acb);color:#0d1b4a;display:grid;place-items:center;font-weight:800;flex:none}
 .x-fld{display:flex;flex-direction:column;gap:2px;border:1px solid var(--ln);border-radius:8px;padding:8px 12px}
 .x-fld:focus-within{border-color:var(--acb);box-shadow:0 0 0 1px var(--acb)}
 .x-fld>span{font-size:13px;color:var(--mu)}.x-fld:focus-within>span{color:var(--acb)}
