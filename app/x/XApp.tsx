@@ -269,8 +269,8 @@ export function XApp({ items, providers, trending, listed, joined }: { items: Fe
           {i.sub && <div className={'x-cd' + (i.kind === 'guide' ? ' g' : '')}>{i.kind === 'guide' && <small>portservicefinder.com</small>}<span>{i.sub}</span></div>}
           <div className="x-ac" onClick={(e) => e.stopPropagation()}>
             <button aria-label="Reply" onClick={() => openItem(i)}><Ico d="reply" s={18.5} /><em>{nC || ''}</em></button>
-            <button aria-label="Repost" className={rp ? 'rp' : ''} onClick={() => (db1 ? repost(i.pid!) : flipLoc('r', i.id))}><Ico d="repost" s={18.5} /><em>{nR || ''}</em></button>
-            <button aria-label="Like" className={lk ? 'lk' : ''} onClick={() => (db1 ? like(i.pid!) : flipLoc('l', i.id))}><Ico d="heart" s={18.5} fill={lk} /><em>{nL || ''}</em></button>
+            <button aria-label="Repost" className={rp ? 'rp' : ''} onClick={() => (db1 ? repost(i.pid!) : me ? flipLoc('r', i.id) : needLogin())}><Ico d="repost" s={18.5} /><em>{nR || ''}</em></button>
+            <button aria-label="Like" className={lk ? 'lk' : ''} onClick={() => (db1 ? like(i.pid!) : me ? flipLoc('l', i.id) : needLogin())}><Ico d="heart" s={18.5} fill={lk} /><em>{nL || ''}</em></button>
             <span className="x-ac2">
               
               <button aria-label="Share" onClick={() => { const u = location.origin + (i.pid ? '/x?post=' + i.pid : i.href.startsWith('/') ? i.href : '/providers/' + i.href); try { if (navigator.share) navigator.share({ url: u }); else { navigator.clipboard.writeText(u); say('Copied to clipboard'); } } catch {} }}><Ico d="share" s={18.5} /></button>
@@ -388,7 +388,7 @@ export function XApp({ items, providers, trending, listed, joined }: { items: Fe
       : me ? <UserView handle={me.handle || ''} me={me} Head={Head} go={go} byId={byId} /> : <Login onDone={async (name) => { await ensure(name); }} onClose={back} />;
   }
 
-  const NAV: [View['v'], string, string][] = [['home', 'home', 'Home'], ['search', 'search', 'Explore'], ['find', 'anchor', 'Find a service'], ['notifs', 'bell', 'Notifications'], ['chat', 'chat', 'Chat'], ['requests', 'bell', 'Requests'], ['tools', 'tool', 'Voyage tools'], ['me', 'user', 'Profile']];
+  const NAV: [View['v'], string, string][] = [['home', 'home', 'Home'], ['search', 'search', 'Explore'], ['find', 'anchor', 'Find a service'], ['notifs', 'bell', 'Notifications'], ['chat', 'chat', 'Chat'], ['requests', 'mail', 'Requests'], ['tools', 'tool', 'Voyage tools'], ['me', 'user', 'Profile']];
   const meHandle = me ? (me.provider_id ? byId.get(me.provider_id)?.s : '') || me.name : '';
   return (
     <div className="xapp">
@@ -1051,10 +1051,10 @@ function Settings({ me, theme, toggleTheme, Head, go, signOut }: { me: Me; theme
 
 /* ---------- request (compose) ---------- */
 function RequestView({ initial, onClose, onPublished }: { initial: string; onClose: () => void; onPublished?: () => void }) {
-  const [svc0, port0, country0] = initial.split('|');
+  const [svc0, port0, country0, portName0] = initial.split('|');
   const [pub, setPub] = useState(true);
   const [svc, setSvc] = useState(svc0 || '');
-  const [port, setPort] = useState<PortRef | null>(port0 ? portBySlug(port0) : null);
+  const [port, setPort] = useState<PortRef | null>(port0 ? portBySlug(port0) : portName0 ? ALL_PORTS.find((p) => p.name.toLowerCase() === portName0.toLowerCase() && (!country0 || p.country === country0)) || null : null);
   const [pq, setPq] = useState('');
   const [text, setText] = useState('');
   const [urgent, setUrgent] = useState(false);

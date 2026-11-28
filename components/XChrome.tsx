@@ -18,13 +18,14 @@ const P: Record<string, string> = {
   tool: 'M14.5 6.5a4 4 0 0 0-5.3 5.3L3.5 17.5l3 3 5.7-5.7a4 4 0 0 0 5.3-5.3l-2.6 2.6-2.3-.7-.7-2.3z',
   user: 'M12 11.5a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 21a7.5 7.5 0 0 1 15 0',
   bookmark: 'M6.5 3.5h11a1 1 0 0 1 1 1v16l-6.5-4.4-6.5 4.4v-16a1 1 0 0 1 1-1z',
+  mail: 'M3.5 5.5h17v13h-17zM3.5 6.5l8.5 6.5 8.5-6.5',
 };
 const Ico = ({ d, w = 2 }: { d: string; w?: number }) => (
   <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={w} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={P[d]} /></svg>
 );
 const NAV: [string, string, string][] = [
   ['/x', 'home', 'Home'], ['/x?v=search', 'search', 'Explore'], ['/x?v=find', 'anchor', 'Find a service'],
-  ['/x?v=notifs', 'bell', 'Notifications'], ['/x?v=chat', 'chat', 'Chat'], ['/x?v=requests', 'bookmark', 'Port requests'],
+  ['/x?v=notifs', 'bell', 'Notifications'], ['/x?v=chat', 'chat', 'Chat'], ['/x?v=requests', 'mail', 'Port requests'],
   ['/x?v=tools', 'tool', 'Voyage tools'], ['/x?v=me', 'user', 'Profile'],
 ];
 const BOTTOM = NAV.slice(0, 5);
@@ -43,6 +44,12 @@ export function XChrome() {
     const skip = SKIP.some((s) => path === s || path.startsWith(s + '/'));
     const root = document.documentElement;
     if (enabled && path === '/') { router.replace('/x'); return; }
+    if (enabled && path === '/requests') { router.replace('/x?v=requests'); return; }
+    if (enabled && path === '/request-quote') {
+      const u = new URLSearchParams(location.search);
+      router.replace('/x?v=request&q=' + encodeURIComponent([u.get('service') || '', '', u.get('country') || '', u.get('port') || ''].join('|')));
+      return;
+    }
     if (enabled && !skip) {
       root.dataset.psfxon = '1';
       try { const t = localStorage.getItem('psfx_theme'); if (t) { root.dataset.psfx = t; root.dataset.theme = t; } } catch {}
