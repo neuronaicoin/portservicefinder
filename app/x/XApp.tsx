@@ -121,8 +121,8 @@ function topInterest(): string | null {
 
 /* ---------- app ---------- */
 type Me = { user_id: string; kind: 'operator' | 'provider'; name: string; provider_id: string | null; gold: boolean; handle: string | null; handle_changed_at: string | null; bio: string | null; country: string | null; created_at: string; avatar_url?: string | null; banner_url?: string | null };
-type DbPost = { id: string; body: string; image_url: string | null; likes: number; replies: number; reposts: number; created_at: string; user_id: string | null; kind?: string; req_port?: string | null; req_country?: string | null; req_service?: string | null; req_vessel?: string | null; req_eta?: string | null; req_urgent?: boolean; x_profiles: { name: string; kind: string; provider_id: string | null; gold: boolean; handle?: string | null; avatar_url?: string | null } | null };
-const POST_COLS = 'id,body,image_url,likes,replies,reposts,created_at,user_id,kind,req_port,req_country,req_service,req_vessel,req_eta,req_urgent,x_profiles!x_posts_user_id_fkey(name,kind,provider_id,gold,handle,avatar_url)';
+type DbPost = { id: string; auto_key?: string | null; body: string; image_url: string | null; likes: number; replies: number; reposts: number; created_at: string; user_id: string | null; kind?: string; req_port?: string | null; req_country?: string | null; req_service?: string | null; req_vessel?: string | null; req_eta?: string | null; req_urgent?: boolean; x_profiles: { name: string; kind: string; provider_id: string | null; gold: boolean; handle?: string | null; avatar_url?: string | null } | null };
+const POST_COLS = 'id,auto_key,body,image_url,likes,replies,reposts,created_at,user_id,kind,req_port,req_country,req_service,req_vessel,req_eta,req_urgent,x_profiles!x_posts_user_id_fkey(name,kind,provider_id,gold,handle,avatar_url)';
 const LINK_RE = /(https?:\/\/|www\.|\b[a-z0-9-]+\.(com|net|org|io|co|uk|tr|gr|sg|nl|de|info|biz|me|app|xyz)\b)/i;
 const plain = (e: unknown) => (e && typeof e === 'object' && 'message' in e ? String((e as { message: string }).message) : 'Something went wrong').replace(/^.*?:\s*/, '');
 
@@ -163,7 +163,11 @@ export function XApp({ items, providers, trending, listed, joined, seo }: { item
   const say = (t: string) => { setToast(t); setTimeout(() => setToast(''), 2400); };
 
   const loadFeed = useCallback(async () => {
-    const { data } = await supabaseBrowser.from('x_posts').select(POST_COLS).order('created_at', { ascending: false }).limit(40);
+    const [r1, r2] = await Promise.all([
+      supabaseBrowser.from('x_posts').select(POST_COLS).or('auto_key.is.null,auto_key.not.like.s:*').order('created_at', { ascending: false }).limit(40),
+      supabaseBrowser.from('x_posts').select(POST_COLS).like('auto_key', 's:%').order('created_at', { ascending: false }).limit(200),
+    ]);
+    const data = r1.data ? [...r1.data, ...(r2.data || [])] : null;
     if (data) {
       setDb(data as unknown as DbPost[]);
       try {
@@ -361,7 +365,9 @@ export function XApp({ items, providers, trending, listed, joined, seo }: { item
     say('Added to your requests. Opening your dashboard…');
     setTimeout(() => { location.href = '/for-providers/dashboard'; }, 900);
   };
+  const itemById = useMemo(() => new Map(items.map((i) => [i.id, i])), [items]);
   const toItem = useCallback((d: DbPost): FeedItem => {
+    if (d.auto_key && d.auto_key.startsWith('s:')) { const st = itemById.get(d.auto_key.slice(2)); if (st) return { ...st, pid: d.id, likes: d.likes, replies: d.replies, reposts: d.reposts }; }
     if (d.kind === 'official') return { id: 'p-' + d.id, pid: d.id, kind: 'post', at: d.created_at, author: 'PortServiceFinder', handle: 'portservicefinder', badge: true, text: d.body, likes: d.likes, replies: d.replies, reposts: d.reposts, href: '' };
     if (d.kind === 'request') {
       const ref = ALL_PORTS.find((x) => x.name === d.req_port && x.country === d.req_country);
@@ -370,7 +376,7 @@ export function XApp({ items, providers, trending, listed, joined, seo }: { item
     }
     const pr = d.x_profiles; const comp = pr?.provider_id ? byId.get(pr.provider_id) : undefined;
     return { id: 'p-' + d.id, pid: d.id, kind: 'post', at: d.created_at, author: pr?.name || 'Member', handle: comp?.s || pr?.handle || (pr?.kind === 'operator' ? 'operator' : 'member'), badge: !!pr?.gold, text: d.body, img: d.image_url || undefined, likes: d.likes, replies: d.replies, reposts: d.reposts, href: comp ? comp.s : '', op: !comp, opKind: pr?.kind };
-  }, [byId]);
+  }, [byId, itemById]);
   const [sugg, setSugg] = useState<{ port: PortRef; list: XProvider[] } | null>(null);
   useEffect(() => {
     if (view.v !== 'home') return;
@@ -379,7 +385,7 @@ export function XApp({ items, providers, trending, listed, joined, seo }: { item
     const list = providers.filter((p) => p.p.includes(port.slug) && !fol[p.id]).sort((a, b) => Number(b.cl) - Number(a.cl)).slice(0, 3);
     setSugg(list.length ? { port, list } : null);
   }, [view.v, providers, fol]);
-  const feed = useMemo(() => [...db.map(toItem), ...items].sort((a, b) => b.at.localeCompare(a.at)), [db, items, toItem]);
+  const feed = useMemo(() => { const has = new Set(db.filter((d) => d.auto_key?.startsWith('s:')).map((d) => d.auto_key!.slice(2))); return [...db.map(toItem), ...items.filter((i) => !has.has(i.id))].sort((a, b) => b.at.localeCompare(a.at)); }, [db, items, toItem]);
 
   /* ---------- pieces ---------- */
   const Rich = ({ text }: { text: string }) => (
@@ -389,6 +395,13 @@ export function XApp({ items, providers, trending, listed, joined, seo }: { item
       ? <button key={i} className="x-ht" onClick={(e) => { e.stopPropagation(); const sl = part.slice(1); if (bySlug.has(sl)) go({ v: 'profile', a: sl }); else go({ v: 'u', a: sl }); }}>{part}</button>
       : <Fragment key={i}>{part}</Fragment>)}</>
   );
+  const replyTo = async (i: FeedItem) => {
+    if (i.pid) return go({ v: 'post', a: i.pid });
+    if (!me) return needLogin();
+    const { data, error } = await supabaseBrowser.rpc('x_static_post', { p_key: i.id, p_body: i.text, p_at: i.at });
+    if (error || !data) return say(error ? plain(error) : 'Could not open comments');
+    go({ v: 'post', a: String(data) }); loadFeed();
+  };
   const openItem = (i: FeedItem) => { if (i.pid) go({ v: 'post', a: i.pid }); else if (i.href.startsWith('/')) location.href = i.href; else if (i.href) go({ v: 'profile', a: i.href }); };
   const Post = ({ i, big }: { i: FeedItem; big?: boolean }) => {
     const db1 = !!i.pid;
@@ -412,7 +425,7 @@ export function XApp({ items, providers, trending, listed, joined, seo }: { item
           )}
           {i.sub && <div className={'x-cd' + (i.kind === 'guide' ? ' g' : '')}>{i.kind === 'guide' && <small>portservicefinder.com</small>}<span>{i.sub}</span></div>}
           <div className="x-ac" onClick={(e) => e.stopPropagation()}>
-            <button aria-label="Reply" onClick={() => openItem(i)}><Ico d="reply" s={18.5} /><em>{nC || ''}</em></button>
+            <button aria-label="Reply" onClick={() => replyTo(i)}><Ico d="reply" s={18.5} /><em>{nC || ''}</em></button>
             <button aria-label="Repost" className={rp ? 'rp' : ''} onClick={() => (db1 ? repost(i.pid!) : me ? flipLoc('r', i.id) : needLogin())}><Ico d="repost" s={18.5} /><em>{nR || ''}</em></button>
             <button aria-label="Like" className={lk ? 'lk' : ''} onClick={() => (db1 ? like(i.pid!) : me ? flipLoc('l', i.id) : needLogin())}><Ico d="heart" s={18.5} fill={lk} /><em>{nL || ''}</em></button>
             <span className="x-ac2">
@@ -530,7 +543,7 @@ export function XApp({ items, providers, trending, listed, joined, seo }: { item
   } else if (view.v === 'settings') {
     body = me ? <Settings me={me} theme={theme} toggleTheme={toggleTheme} Head={Head} go={go} signOut={signOut} /> : <Login onDone={async (name) => { await ensure(name); }} onClose={back} />;
   } else if (view.v === 'edit') {
-    body = me ? <EditProfile me={me} onClose={back} onSaved={(p) => { setMe(p); const v = { a: p.avatar_url || undefined, b: p.banner_url || undefined }; if (p.handle) PICS.set(p.handle, v); const sl = p.provider_id ? byId.get(p.provider_id)?.s : undefined; if (sl) PICS.set(sl, v); setPicsVer((x) => x + 1); back(); say('Profile saved'); }} /> : <Login onDone={async (name) => { await ensure(name); }} onClose={back} />;
+    body = me ? <EditProfile me={me} onClose={back} onSaved={(p) => { setMe(p); const v = { a: p.avatar_url || undefined, b: p.banner_url || undefined }; if (p.handle) PICS.set(p.handle, v); const sl = p.provider_id ? byId.get(p.provider_id)?.s : undefined; if (sl) PICS.set(sl, v); setPicsVer((x) => x + 1); back(); say('✓ Profile saved'); }} /> : <Login onDone={async (name) => { await ensure(name); }} onClose={back} />;
   } else if (view.v === 'u') {
     body = <UserView handle={view.a || ''} me={me} Head={Head} go={go} byId={byId} />;
   } else if (view.v === 'me') {
@@ -739,7 +752,7 @@ function Compose({ me, onClose, onPosted, inline, onNeedLogin }: { me: Me | null
     setBusy(false);
   };
   const pct = Math.min(1, text.length / max);
-  const ph = me?.kind === 'provider' ? 'Share news from your port: a delivery done, a new service, an offer ⚓' : 'What’s happening in port?';
+  const ph = me?.kind === 'provider' ? 'Share news from your port ⚓' : 'What’s happening in port?';
   const postBtn = <button className="x-btn ac sm" disabled={me ? !ok : false} onClick={send}>{busy ? 'Posting…' : 'Post'}</button>;
   const box = (
     <div className={'x-cbody' + (inline ? ' in' : '')}>
@@ -1215,6 +1228,7 @@ function EditProfile({ me, onClose, onSaved }: { me: Me; onClose: () => void; on
   return (
     <div className="x-cmp">
       <div className="x-bar sp"><button className="x-tl" onClick={onClose}>Cancel</button><b style={{ fontSize: 17 }}>Edit profile</b><button className="x-tl b" disabled={busy} onClick={save}>{busy ? 'Saving…' : 'Save'}</button></div>
+      {err && <p className="x-err" style={{ padding: '8px 16px', margin: 0 }}>{err}</p>}
       <label className="x-ban sm x-pick-img" style={ban ? { backgroundImage: `url(${ban.url})`, backgroundSize: 'cover', backgroundPosition: 'center' } : me.banner_url ? { backgroundImage: `url(${me.banner_url})`, backgroundSize: 'cover', backgroundPosition: 'center' } : { background: `linear-gradient(135deg, ${hue(me.handle || me.name)}, #0d1b4a)` }}>
         <span className="x-cam"><Ico d="M4 8h3l2-2.5h6L17 8h3v11H4zM12 16.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z" s={22} /></span>
         <input type="file" accept="image/*" hidden onChange={(e) => pickImg(e.target.files?.[0], 'b')} />
@@ -1234,7 +1248,6 @@ function EditProfile({ me, onClose, onSaved }: { me: Me; onClose: () => void; on
         ) : (
           <a className="x-frow" href="/for-providers/dashboard"><span><b>Company details</b><small>Ports, services, phone, WhatsApp, website</small></span><Ico d="chev" s={18} /></a>
         )}
-        {err && <p className="x-err">{err}</p>}
       </div>
     </div>
   );
@@ -1601,6 +1614,7 @@ body:has(.xapp){overscroll-behavior-y:contain}
 .x-seo-tags{display:flex;flex-wrap:wrap;gap:8px}.x-seo-tags a{border:1.5px solid var(--bx);border-radius:99px;padding:5px 12px;text-decoration:none!important;font-size:14px;font-weight:600}
 .x-seo-faq details{border-bottom:1px solid var(--ln);padding:10px 0}.x-seo-faq summary{cursor:pointer;font-weight:700}.x-seo-faq p{margin-top:6px}
 .x-seo-links{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:22px;font-size:13px}.x-seo-links a{color:var(--mu)!important;text-decoration:none!important}.x-seo-copy{font-size:13px;margin-top:10px}
+.x-pfav.x-pick-img{display:inline-flex;width:max-content}
 @media (min-width:1400px){.x-left{width:300px}.x-main{width:680px}.x-right{width:400px}.x-big{width:250px}}
 @media (min-width:1700px){.x-main{width:740px}.x-right{width:420px}.x-left{width:320px}}
 @media (max-width:1265px){.x-left{width:88px;align-items:center}.x-nav>span:not(.x-ni),.x-acct span:nth-child(2){display:none}.x-big{width:52px;height:52px}.x-big span{display:none}.x-big svg{display:block}.x-acct{width:auto}}
