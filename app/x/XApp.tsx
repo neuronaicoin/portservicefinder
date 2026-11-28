@@ -234,9 +234,9 @@ export function XApp({ items, providers, trending, listed, joined, seo }: { item
     let y0 = -1; let d = 0;
     const s = (e: TouchEvent) => { y0 = window.scrollY <= 0 ? e.touches[0].clientY : -1; d = 0; armed = false; };
     let armed = false;
-    const m = (e: TouchEvent) => { if (y0 < 0) return; d = Math.max(0, e.touches[0].clientY - y0); if (d > 0 && window.scrollY <= 0) { setPull(Math.min(70, d * 0.6)); if (!armed && d * 0.6 >= 30) { armed = true; haptic(10); } } };
+    const m = (e: TouchEvent) => { if (y0 < 0) return; d = Math.max(0, e.touches[0].clientY - y0); if (d > 0 && window.scrollY <= 0) { setPull(Math.min(60, d * 0.7)); if (!armed && d >= 18) { armed = true; haptic(10); } } };
     const en = async () => {
-      if (y0 >= 0 && d * 0.6 >= 30) {
+      if (y0 >= 0 && d >= 18) {
         setRefreshing(true); setPull(48);
         await Promise.all([loadFeed(), me ? loadMine(me.user_id) : Promise.resolve()]);
         router.refresh();
@@ -445,7 +445,7 @@ export function XApp({ items, providers, trending, listed, joined, seo }: { item
       <Av name={p.n} handle={p.s} />
       <div className="x-cm">
         <div className="x-hd"><b>{p.n}</b></div>
-        <div className="x-mu">{p.tl} · {p.f} {p.p.slice(0, 2).map((s) => portBySlug(s)?.name).filter(Boolean).join(', ') || p.c}</div>
+        <div className="x-mu">{p.tl} · <Flag e={p.f} s={12} /> {p.p.slice(0, 2).map((s) => portBySlug(s)?.name).filter(Boolean).join(', ') || p.c}</div>
         {p.b && <div className="x-cb">{p.b.slice(0, 120)}</div>}
       </div>
       <button className={'x-btn sm' + (fol[p.id] ? ' ol' : '')} onClick={(e) => { e.stopPropagation(); follow(p); }}>{fol[p.id] ? 'Following' : 'Follow'}</button>
@@ -1102,7 +1102,7 @@ function Profile({ p, statics, toItem, Post, following, onFollow, go, mine }: { 
       {p.b && <p className="x-pfb">{p.b}</p>}
       <div className="x-pfm">
         <span><Ico d="biz" s={17} />{p.tl}</span>
-        <span><Ico d="pin" s={17} />Based in {p.c} {p.f}</span>
+        <span><Ico d="pin" s={17} />Based in {p.c} <Flag e={p.f} s={13} /></span>
         {web && <a href={web} target="_blank" rel="noopener nofollow"><Ico d="link" s={17} />{p.w.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '').slice(0, 28)}</a>}
         {p.cl && <span><Ico d="cal" s={17} />Joined {new Date(p.j).toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}</span>}
       </div>
@@ -1115,7 +1115,7 @@ function Profile({ p, statics, toItem, Post, following, onFollow, go, mine }: { 
       <div className="x-about">
         <h3>Ports</h3><div className="x-tags">{ports.map((x) => <button key={x.slug} onClick={() => go({ v: 'port', a: x.slug })}>📍 {x.name}</button>)}</div>
         {p.sv.length > 0 && (<><h3>Services</h3><div className="x-tags">{p.sv.map((k) => <span key={k}>{EMO[k] || '🔧'} {svcLabel(k)}</span>)}</div></>)}
-        <h3>Based in</h3><p>{p.f} {p.c}</p>
+        <h3>Based in</h3><p><Flag e={p.f} s={14} /> {p.c}</p>
         <a className="x-hint" href={`/providers/${p.s}`}>Full company page →</a>
       </div>
     )}
