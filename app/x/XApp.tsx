@@ -64,7 +64,7 @@ const banStyle = (key: string, fallback: string): React.CSSProperties => {
 function Av({ name, handle, size = 40 }: { name: string; handle: string; size?: number }) {
   const pic = PICS.get(handle)?.a;
   if (pic) return <img className="x-av" src={pic} alt="" width={size} height={size} style={{ width: size, height: size, objectFit: 'cover' }} loading="lazy" />;
-  if (OFFICIAL.has(handle)) return <span className="x-av off" style={{ width: size, height: size }}><LogoMark size={Math.round(size * 0.62)} /></span>;
+  if (OFFICIAL.has(handle)) return <span className="x-av" style={{ width: size, height: size, background: '#08100a' }}><LogoMark size={size} /></span>;
   return <span className="x-av" style={{ width: size, height: size, background: hue(handle), fontSize: size * 0.36 }}>{ini(name)}</span>;
 }
 function ago(iso: string) {
@@ -1387,7 +1387,7 @@ html[data-psfx=dark] .xapp{--bx:rgba(226,181,77,.38);--hb:rgba(226,181,77,.10);-
 @media (max-width:420px){.x-ask{margin:10px 12px;padding:14px 12px;gap:10px}.x-ask b{font-size:17px;line-height:21px}.x-askic{width:42px;height:42px}.x-askb{padding:8px 13px;font-size:14px}}
 .x-chips{display:flex;gap:8px;padding:12px 16px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--ln)}.x-chips::-webkit-scrollbar{display:none}
 .x-chips button{flex:none;border:1px solid var(--ln)!important;border-radius:99px;padding:6px 14px!important;font-weight:600;font-size:14px;white-space:nowrap}.x-chips button:hover{background:var(--hv)}
-.x-av{display:grid;place-items:center;border-radius:50%;color:#fff;font-weight:700;flex:none;overflow:hidden}
+.x-av{display:grid;place-items:center;border-radius:50%;object-fit:cover;color:#fff;font-weight:700;flex:none;overflow:hidden}
 .x-av.off{background:#0d1b4a;color:#d6a838}
 .x-post{display:flex;gap:8px;padding:12px 16px 4px;border-bottom:1px solid var(--ln);cursor:pointer}.x-post:hover{background:var(--hv)}
 .x-pl{flex:none;padding-right:4px}.x-pr{min-width:0;flex:1}
