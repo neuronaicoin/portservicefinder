@@ -462,6 +462,7 @@ export function XApp({ items, providers, trending, listed, joined }: { items: Fe
           <div><b>Find an agent, chandler or service</b><small>Pick a country, a port and what you need</small></div>
           <span className="x-askb">Search</span>
         </div>
+        <Compose inline me={me} onNeedLogin={() => { say('You are not a member. Join free to post.'); go({ v: 'login' }); }} onPosted={(d) => { setDb((xs) => [d, ...xs]); say('Your post was sent'); }} />
         {feed.map((i, n) => (<Fragment key={i.id}>
           <Post i={i} />
           {n === 2 && sugg && (
@@ -515,7 +516,7 @@ export function XApp({ items, providers, trending, listed, joined }: { items: Fe
   } else if (view.v === 'login') {
     body = <Login onDone={async (name) => { await ensure(name); back(); say('Welcome to PortServiceFinder'); }} onClose={back} />;
   } else if (view.v === 'compose') {
-    body = me && me.kind === 'operator' ? <><Head title="Post" /><Empty t="Posting is for company accounts" s="Agents, chandlers and service companies share news here. As an operator you can get quotes, reply, like and follow." cta={<button className="x-btn ac" onClick={() => go({ v: 'request' })}>Get quotes</button>} /></> : me ? <Compose me={me} onClose={back} onPosted={(d) => { setDb((xs) => [d, ...xs]); go({ v: 'home' }); say('Your post was sent'); }} /> : <Login onDone={async (name) => { await ensure(name); }} onClose={back} note="Log in or join to post updates." />;
+    body = me ? <Compose me={me} onClose={back} onPosted={(d) => { setDb((xs) => [d, ...xs]); go({ v: 'home' }); say('Your post was sent'); }} /> : <Login onDone={async (name) => { await ensure(name); }} onClose={back} note="Log in or join to post updates." />;
   } else if (view.v === 'settings') {
     body = me ? <Settings me={me} theme={theme} toggleTheme={toggleTheme} Head={Head} go={go} signOut={signOut} /> : <Login onDone={async (name) => { await ensure(name); }} onClose={back} />;
   } else if (view.v === 'edit') {
@@ -659,7 +660,7 @@ function Login({ onDone, onClose, note }: { onDone: (name?: string) => Promise<v
         {note && <p className="x-mu">{note}</p>}
         {mode === 'join' && !role ? (<>
           <p className="x-mu">Free for everyone. Choose your account type:</p>
-          <button className="x-role" onClick={() => setRole('operator')}><span>🚢</span><span><b>Ship owner, operator or crew</b><small>Create a free account here with your email. Request quotes, follow providers, like and comment.</small><em>Create account →</em></span></button>
+          <button className="x-role" onClick={() => setRole('operator')}><span>🚢</span><span><b>Ship owner, operator or crew</b><small>Create a free account here with your email. Post, request quotes, follow providers, like and comment.</small><em>Create account →</em></span></button>
           <a className="x-role" href="/for-providers/signup"><span>⚓</span><span><b>Provider</b><small>Ship agents, ship chandlers, marine services and others. List your company free and receive quote requests.</small><em>List your company →</em></span></a>
           <p className="x-mu sm">Just need a quote? <a className="x-lnk" href="/x?v=request">Request quotes without an account</a></p>
         </>) : (<>
@@ -691,17 +692,22 @@ async function shrink(file: File, max = 1080): Promise<Blob> {
   if (!j) throw new Error('Could not read this image');
   return j;
 }
-function Compose({ me, onClose, onPosted }: { me: Me; onClose: () => void; onPosted: (d: DbPost) => void }) {
-  const max = me.gold ? 600 : 160;
+const EMOJIS = ['⚓','🚢','🛳️','⛴️','🚤','🌊','🧭','🗺️','📦','🛢️','⛽','🔧','🛠️','⚙️','🧰','📍','🌍','✅','📢','🔥','💪','👏','🙏','🤝','👍','😊','😎','🎉','⭐','💡','📸','⏱️'];
+function Compose({ me, onClose, onPosted, inline, onNeedLogin }: { me: Me | null; onClose?: () => void; onPosted: (d: DbPost) => void; inline?: boolean; onNeedLogin?: () => void }) {
+  const max = me?.gold ? 600 : 160;
   const [text, setText] = useState('');
   const [img, setImg] = useState<{ blob: Blob; url: string } | null>(null);
   const [busy, setBusy] = useState(false); const [err, setErr] = useState('');
+  const [emo, setEmo] = useState(false); const [focus, setFocus] = useState(!inline);
+  const ta = useRef<HTMLTextAreaElement>(null);
   const left = max - text.length;
-  const hasLink = !me.gold && LINK_RE.test(text);
-  const ok = text.trim().length > 0 && left >= 0 && !hasLink && !busy;
-  const pick = async (f?: File) => { if (!f) return; setErr(''); try { const b = await shrink(f); setImg({ blob: b, url: URL.createObjectURL(b) }); } catch (e) { setErr(plain(e)); } };
+  const hasLink = !me?.gold && LINK_RE.test(text);
+  const ok = (text.trim().length > 0 || !!img) && left >= 0 && !hasLink && !busy;
+  const gate = () => { if (!me) { setErr(''); onNeedLogin?.(); return false; } return true; };
+  const pick = async (f?: File) => { if (!f || !gate()) return; setErr(''); try { const b = await shrink(f); setImg({ blob: b, url: URL.createObjectURL(b) }); } catch (e) { setErr(plain(e)); } };
+  const ins = (t: string) => { const el = ta.current; const a = el ? el.selectionStart : text.length, b = el ? el.selectionEnd : text.length; const v = (text.slice(0, a) + t + text.slice(b)).slice(0, max + 20); setText(v); setFocus(true); requestAnimationFrame(() => { if (el) { el.focus(); el.selectionStart = el.selectionEnd = a + t.length; } }); };
   const send = async () => {
-    if (!ok) return; setBusy(true); setErr('');
+    if (!gate() || !ok || !me) return; setBusy(true); setErr('');
     try {
       let image_url: string | null = null;
       if (img) {
@@ -712,31 +718,47 @@ function Compose({ me, onClose, onPosted }: { me: Me; onClose: () => void; onPos
       }
       const { data, error } = await supabaseBrowser.from('x_posts').insert({ user_id: me.user_id, body: text.trim(), image_url }).select(POST_COLS).single();
       if (error) throw error;
+      setText(''); setImg(null); setEmo(false); if (inline) setFocus(false);
       onPosted(data as unknown as DbPost);
     } catch (e) { setErr(plain(e)); }
     setBusy(false);
   };
   const pct = Math.min(1, text.length / max);
-  return (
-    <div className="x-cmp">
-      <div className="x-bar sp"><button className="x-tl" onClick={onClose}>Cancel</button><button className="x-btn ac sm" disabled={!ok} onClick={send}>{busy ? 'Posting…' : 'Post'}</button></div>
-      <div className="x-cbody">
-        <Av name={me.name} handle={me.handle || me.name} />
-        <div className="x-cf">
-          <textarea autoFocus value={text} onChange={(e) => setText(e.target.value.slice(0, max + 20))} placeholder={me.kind === 'provider' ? 'Share news from your port: a delivery done, a new service, a special offer ⚓' : 'What’s happening in port?'} rows={5} />
-          {img && <div className="x-prev"><img src={img.url} alt="" /><button onClick={() => setImg(null)} aria-label="Remove image"><Ico d="close" s={16} w={2.6} /></button></div>}
-          {hasLink && <p className="x-err">Links are not allowed in posts. Your company page already shows your website.</p>}
-          {err && <p className="x-err">{err}</p>}
-          <div className="x-ctool">
-            <label className="x-ib" aria-label="Add a photo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5" /><circle cx="9" cy="10" r="1.8" /><path d="M20.5 16l-5-5-8.5 8.5" /></svg><input type="file" accept="image/*" hidden onChange={(e) => pick(e.target.files?.[0])} /></label>
-            <span className={'x-cnt' + (left < 0 ? ' over' : left <= 20 ? ' warn' : '')}>
+  const ph = me?.kind === 'provider' ? 'Share news from your port: a delivery done, a new service, an offer ⚓' : 'What’s happening in port?';
+  const postBtn = <button className="x-btn ac sm" disabled={me ? !ok : false} onClick={send}>{busy ? 'Posting…' : 'Post'}</button>;
+  const box = (
+    <div className={'x-cbody' + (inline ? ' in' : '')}>
+      {me ? <Av name={me.name} handle={me.handle || me.name} /> : <span className="x-av off" style={{ width: 40, height: 40 }}><Ico d="user" s={20} /></span>}
+      <div className="x-cf">
+        <textarea ref={ta} autoFocus={!inline} value={text} onFocus={() => setFocus(true)} onChange={(e) => setText(e.target.value.slice(0, max + 20))} placeholder={ph} rows={inline && !focus && !text ? 1 : inline ? 3 : 5} />
+        {img && <div className="x-prev"><img src={img.url} alt="" /><button onClick={() => setImg(null)} aria-label="Remove image"><Ico d="close" s={16} w={2.6} /></button></div>}
+        {hasLink && <p className="x-err">Links are not allowed in posts. Your profile already shows your contact details.</p>}
+        {err && <p className="x-err">{err}</p>}
+        {emo && <div className="x-emo">{EMOJIS.map((e) => <button key={e} onClick={() => ins(e)}>{e}</button>)}</div>}
+        <div className="x-ctool">
+          <div className="x-ctl">
+            {me ? <label className="x-ib" aria-label="Add a photo" title="Photo (1)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5" /><circle cx="9" cy="10" r="1.8" /><path d="M20.5 16l-5-5-8.5 8.5" /></svg><input type="file" accept="image/*" hidden disabled={!!img} onChange={(e) => { pick(e.target.files?.[0]); e.target.value = ''; }} /></label>
+              : <button className="x-ib" aria-label="Add a photo" onClick={gate}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5" /><circle cx="9" cy="10" r="1.8" /><path d="M20.5 16l-5-5-8.5 8.5" /></svg></button>}
+            <button className="x-ib" aria-label="Emoji" title="Emoji" onClick={() => setEmo(!emo)}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><circle cx="12" cy="12" r="8.5" /><path d="M8.5 14.5c.9 1.2 2.1 1.8 3.5 1.8s2.6-.6 3.5-1.8" /><circle cx="9.2" cy="10" r=".6" fill="currentColor" /><circle cx="14.8" cy="10" r=".6" fill="currentColor" /></svg></button>
+            <button className="x-ib x-hash" aria-label="Hashtag" title="Hashtag" onClick={() => ins((text && !/\s$/.test(text) ? ' ' : '') + '#')}>#</button>
+          </div>
+          <div className="x-ctr">
+            {(text.length > 0) && <span className={'x-cnt' + (left < 0 ? ' over' : left <= 20 ? ' warn' : '')}>
               <svg width="26" height="26" viewBox="0 0 26 26"><circle cx="13" cy="13" r="10" fill="none" stroke="var(--ln)" strokeWidth="2.5" /><circle cx="13" cy="13" r="10" fill="none" stroke="currentColor" strokeWidth="2.5" strokeDasharray={`${pct * 62.8} 62.8`} transform="rotate(-90 13 13)" /></svg>
               {left <= 20 && <em>{left}</em>}
-            </span>
+            </span>}
+            {inline && postBtn}
           </div>
-          <p className="x-mu sm">{me.gold ? 'Up to 600 characters and links.' : 'Up to 160 characters and one photo.'}</p>
         </div>
+        {(!inline || focus) && <p className="x-mu sm">{me ? (me.gold ? 'Up to 600 characters and links.' : `Up to ${max} characters, one photo, emoji and #hashtags. No links.`) : 'Join free to post. Up to 160 characters and one photo.'}</p>}
       </div>
+    </div>
+  );
+  if (inline) return <div className="x-icmp">{box}</div>;
+  return (
+    <div className="x-cmp">
+      <div className="x-bar sp"><button className="x-tl" onClick={onClose}>Cancel</button>{postBtn}</div>
+      {box}
     </div>
   );
 }
@@ -1549,6 +1571,10 @@ body:has(.xapp){overscroll-behavior-y:contain}
 .x-cell:hover,.x-role:hover,.x-tside button:hover,.x-step:hover,.x-cats button:hover,.x-list button:hover,.x-prow:hover,.x-trd:hover,.x-set:hover{background:var(--hb)!important}
 .x-cell,.x-role,.x-tside button,.x-step,.x-cats button,.x-list button,.x-prow{transition:background .15s}
 .x-gh{font-size:19px;line-height:24px;font-weight:800;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:2px;text-decoration-color:var(--acb);padding:18px 16px 6px}.x-gh span{font-size:14px;font-weight:600;color:var(--mu);text-decoration:none;display:inline-block;margin-left:4px}
+.x-icmp{border-bottom:1px solid var(--ln);padding:4px 0 8px}.x-cbody.in textarea{font-size:19px;line-height:25px;border-bottom:0;min-height:44px}
+.x-ctl{display:flex;align-items:center;gap:2px;margin-left:-8px}.x-ctl .x-ib{margin-left:0!important;color:var(--acb)}.x-ctr{display:flex;align-items:center;gap:12px}
+.x-hash{font-weight:800;font-size:19px;width:36px;height:36px;display:grid!important;place-items:center}
+.x-emo{display:grid;grid-template-columns:repeat(8,1fr);gap:2px;border:1.5px solid var(--bx);border-radius:14px;padding:6px}.x-emo button{font-size:21px;height:36px;display:grid!important;place-items:center;border-radius:8px}.x-emo button:hover{background:var(--hb)!important}
 @media (min-width:1400px){.x-left{width:300px}.x-main{width:680px}.x-right{width:400px}.x-big{width:250px}}
 @media (min-width:1700px){.x-main{width:740px}.x-right{width:420px}.x-left{width:320px}}
 @media (max-width:1265px){.x-left{width:88px;align-items:center}.x-nav>span:not(.x-ni),.x-acct span:nth-child(2){display:none}.x-big{width:52px;height:52px}.x-big span{display:none}.x-big svg{display:block}.x-acct{width:auto}}
