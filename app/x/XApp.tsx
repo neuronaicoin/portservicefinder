@@ -232,17 +232,17 @@ export function XApp({ items, providers, trending, listed, joined, seo }: { item
   useEffect(() => {
     if (view.v !== 'home' && view.v !== 'notifs' && view.v !== 'requests') return;
     let y0 = -1; let d = 0;
-    const s = (e: TouchEvent) => { y0 = window.scrollY <= 0 ? e.touches[0].clientY : -1; d = 0; };
-    const m = (e: TouchEvent) => { if (y0 < 0) return; d = Math.max(0, e.touches[0].clientY - y0); if (d > 0 && window.scrollY <= 0) setPull(Math.min(90, d * 0.5)); };
+    const s = (e: TouchEvent) => { y0 = window.scrollY <= 0 ? e.touches[0].clientY : -1; d = 0; armed = false; };
+    let armed = false;
+    const m = (e: TouchEvent) => { if (y0 < 0) return; d = Math.max(0, e.touches[0].clientY - y0); if (d > 0 && window.scrollY <= 0) { setPull(Math.min(70, d * 0.6)); if (!armed && d * 0.6 >= 30) { armed = true; haptic(10); } } };
     const en = async () => {
-      if (y0 >= 0 && d * 0.5 >= 60) {
-        setRefreshing(true); setPull(56);
-        haptic(12);
+      if (y0 >= 0 && d * 0.6 >= 30) {
+        setRefreshing(true); setPull(48);
         await Promise.all([loadFeed(), me ? loadMine(me.user_id) : Promise.resolve()]);
         router.refresh();
         setTimeout(() => { setRefreshing(false); setPull(0); }, 400);
       } else setPull(0);
-      y0 = -1; d = 0;
+      y0 = -1; d = 0; armed = false;
     };
     window.addEventListener('touchstart', s, { passive: true });
     window.addEventListener('touchmove', m, { passive: true });
