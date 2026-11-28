@@ -262,6 +262,7 @@ export function XApp({ items, providers, trending, listed, joined }: { items: Fe
   useEffect(() => {
     const sa = window.matchMedia('(display-mode: standalone)').matches || (navigator as Navigator & { standalone?: boolean }).standalone === true;
     setStandalone(!!sa);
+    if (!sa && /[?&]install=1/.test(location.search)) { const ios = /iphone|ipad|ipod/i.test(navigator.userAgent); setTimeout(() => setSheet(ios ? 'ios' : 'other'), 700); }
     const h = (e: Event) => { e.preventDefault(); bip.current = e as BIP; };
     window.addEventListener('beforeinstallprompt', h);
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js', { scope: '/', updateViaCache: 'none' }).then(async (r) => { try { setPushOn(!!(await r.pushManager.getSubscription())); } catch {} }).catch(() => {});
@@ -614,25 +615,21 @@ export function XApp({ items, providers, trending, listed, joined }: { items: Fe
         <div className="x-sheet" onClick={() => setSheet('')}>
           <div onClick={(e) => e.stopPropagation()}>
             {sheet === 'ios' || sheet === 'iospush' ? (inApp() ? (<>
-              <b>Open in Safari first</b>
-              <p className="x-mu" style={{ marginBottom: 8 }}>You are in {inApp()}’s built-in browser. iPhone only adds apps to the Home Screen from Safari:</p>
-              <div className="x-step2"><span>1</span><p>Tap <b>•••</b> at the top right of this screen</p></div>
-              <div className="x-step2"><span>2</span><p>Choose <b>Open in external browser</b> (or <b>Open in Safari</b>)</p></div>
-              <div className="x-step2"><span>3</span><p>In Safari tap <b>Share</b>, then <b>Add to Home Screen</b></p></div>
-              <button className="x-btn full" style={{ marginTop: 6 }} onClick={() => { try { navigator.clipboard.writeText('https://www.portservicefinder.com/x'); say('Link copied. Paste it in Safari.'); } catch {} }}>Copy link for Safari</button>
+              <b>Add PortServiceFinder to your Home Screen</b>
+              <p className="x-mu" style={{ marginBottom: 10 }}>Tap the button. Safari opens, then tap Share and Add to Home Screen.</p>
+              <a className="x-btn full x-inst" href="x-safari-https://www.portservicefinder.com/x?install=1"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3.5v12M7.5 8 12 3.5 16.5 8M4.5 14v5.5a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1V14" /></svg>&nbsp; Open in Safari</a>
             </>) : (<>
               <b>{sheet === 'ios' ? 'Add PortServiceFinder to your Home Screen' : 'First add the app to your Home Screen'}</b>
-              <p className="x-mu" style={{ marginBottom: 8 }}>{sheet === 'ios' ? 'iPhone installs web apps from Safari in two taps:' : 'On iPhone, notifications work once the app is on your Home Screen:'}</p>
-              <div className="x-step2"><span>1</span><p>Close this box, then tap Safari’s own <b>Share</b> button <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M12 3.5v12M7.5 8 12 3.5 16.5 8M4.5 14v5.5a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1V14" /></svg> at the bottom of the screen</p></div>
-              <div className="x-step2"><span>2</span><p>Scroll down the list and tap <b>Add to Home Screen</b>, then <b>Add</b></p></div>
-              <p className="x-mu sm" style={{ marginTop: 2 }}>Apple does not let websites do this step for you. It takes 2 taps in Safari.</p>
-              {sheet === 'iospush' && <div className="x-step2"><span>3</span><p>Open PortServiceFinder from your Home Screen and tap <b>Turn on notifications</b></p></div>}
+              <p className="x-mu" style={{ marginBottom: 10 }}>Tap the button, then choose <b>Add to Home Screen</b>.</p>
+              <button className="x-btn full x-inst" onClick={async () => { try { await navigator.share({ title: 'PortServiceFinder', url: 'https://www.portservicefinder.com/x' }); } catch {} }}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3.5v12M7.5 8 12 3.5 16.5 8M4.5 14v5.5a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1V14" /></svg>&nbsp; Share · Add to Home Screen</button>
+              <p className="x-mu sm" style={{ marginTop: 4 }}>Don’t see it in the list? Use Safari’s own Share button at the bottom of the screen.</p>
+              {sheet === 'iospush' && <p className="x-mu sm">Then open PortServiceFinder from your Home Screen and tap <b>Turn on notifications</b>.</p>}
             </>)) : (<>
               <b>Install PortServiceFinder</b>
-              <p className="x-mu">{inApp() ? <>You are in {inApp()}’s built-in browser. Tap <b>⋮</b> at the top right, choose <b>Open in Chrome</b>, then in Chrome’s menu (⋮) choose <b>Install app</b> or <b>Add to Home screen</b>.</> : <>Open your browser menu (⋮) and choose <b>Install app</b> or <b>Add to Home screen</b>.</>}</p>
+              {inApp() && <a className="x-btn full x-inst" style={{ marginBottom: 8 }} href="intent://www.portservicefinder.com/x?install=1#Intent;scheme=https;package=com.android.chrome;end">Open in Chrome</a>}
+              <p className="x-mu">{inApp() ? <>Chrome opens. Then choose <b>Install app</b> from Chrome’s menu (⋮).</> : <>Open your browser menu (⋮) and choose <b>Install app</b> or <b>Add to Home screen</b>.</>}</p>
             </>)}
             <button className="x-btn ol full" onClick={() => setSheet('')}>Got it</button>
-            {(sheet === 'ios' || sheet === 'iospush') && !inApp() && <div className="x-ios-arrow">Safari’s Share button is below<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M12 4v15M6 13l6 6 6-6" /></svg></div>}
           </div>
         </div>
       )}
@@ -1545,6 +1542,7 @@ body:has(.xapp){overscroll-behavior-y:contain}
 .x-sheet{position:fixed;inset:0;background:var(--ov);z-index:85;display:flex;align-items:flex-end;justify-content:center;animation:xf .2s}
 .x-sheet>div{width:100%;max-width:600px;background:var(--bg);border-radius:16px 16px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:4px}
 .x-sheet>div>b{font-size:19px;margin-bottom:8px}.x-step2 svg{display:inline-block!important;vertical-align:-3px;margin:0 2px}
+.x-inst{display:flex!important;align-items:center;justify-content:center;gap:4px;height:52px;font-size:17px!important}.x-inst svg{display:inline-block!important}
 .x-ios-arrow{display:flex;flex-direction:column;align-items:center;gap:2px;margin-top:6px;color:var(--acb);font-weight:700;font-size:14px}.x-ios-arrow svg{display:block;animation:xbounce 1s ease-in-out infinite}
 @keyframes xbounce{0%,100%{transform:translateY(0)}50%{transform:translateY(8px)}}.x-sheet a{display:flex;align-items:center;gap:16px;padding:14px 4px;font-size:17px;font-weight:600}
 .x-form{padding:4px 16px 24px;display:flex;flex-direction:column;gap:18px}
