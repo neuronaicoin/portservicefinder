@@ -2,6 +2,7 @@
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { LogoMark } from '@/components/Logo';
+import { applyLang } from '@/lib/gt';
 
 /*
   X-style frame around every existing page, shown only to people who opened the new app at /x
@@ -54,6 +55,7 @@ export function XChrome() {
       root.dataset.psfxon = '1';
       try { const t = localStorage.getItem('psfx_theme'); if (t) { root.dataset.psfx = t; root.dataset.theme = t; } } catch {}
       setOn(true);
+      applyLang();
     } else {
       delete root.dataset.psfxon;
       setOn(false);

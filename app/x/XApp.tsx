@@ -1,9 +1,11 @@
 'use client';
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { LogoMark } from '@/components/Logo';
 import { ALL_PORTS, FLAG, MARINE_SERVICES, PORT_DATA, portBySlug, type PortRef } from '@/lib/ports';
 import { submitRfq } from '@/lib/rfq';
 import { supabaseBrowser } from '@/lib/supabase-browser';
+import { LANGS, applyLang, getLang, setLang, translateUrl } from '@/lib/gt';
 
 export type FeedItem = { id: string; kind: 'member' | 'guide' | 'data' | 'post'; at: string; author: string; handle: string; badge?: boolean; text: string; sub?: string; href: string; pid?: string; img?: string; likes?: number; replies?: number; reposts?: number; op?: boolean; req?: { port: string; country: string; service: string; vessel: string; eta: string; urgent: boolean } };
 export type XProvider = { id: string; s: string; n: string; t: string; tl: string; c: string; f: string; p: string[]; sv: string[]; b: string; wa: string; ph: string; em: string; w: string; cl: boolean; j: string };
@@ -76,7 +78,7 @@ const SERVICES: { key: string; label: string; emoji: string; words: string[] }[]
 ];
 const EMO: Record<string, string> = { agent: '🧭', chandler: '📦', bunker: '⛽', crew: '👥', engine: '⚙️', diving: '🤿', survey: '📋', freshwater: '💧', liferaft: '🛟', electrical: '⚡', hull: '🚢', garbage: '♻️', lubricant: '🛢️', refrigeration: '❄️' };
 const QUICK = ['agent', 'chandler', 'bunker', 'crew', 'engine', 'diving', 'survey', 'freshwater', 'liferaft', 'electrical'];
-const svcLabel = (k: string) => SERVICES.find((s) => s.key === k)?.label || k;
+const svcLabel = (k: string) => (k === 'other' ? 'Other service' : SERVICES.find((s) => s.key === k)?.label || k);
 const offers = (p: XProvider, k: string) => (k === 'agent' || k === 'chandler' ? p.t === k : p.sv.includes(k) || (p.t === 'service' && !p.sv.length && false));
 
 function parseQuery(q: string) {
@@ -87,6 +89,11 @@ function parseQuery(q: string) {
   const svc = SERVICES.find((s) => tokens.some((t) => t.length >= 4 && s.words.some((w) => w.startsWith(t) || t.startsWith(w))));
   return { ports, svc: svc?.key };
 }
+
+/* ---------- install + push ---------- */
+const VAPID_PUBLIC = 'BDVjhJK27SOVdJlaRZd0xvt_R088K2rn9GGqVPs6NIDHW6UXZzbhX18zJWdeXhPW0CxgzTia_VVPDOsDgjM1BA0';
+const b64u = (s: string) => { const p = '='.repeat((4 - (s.length % 4)) % 4); const r = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(r, (c) => c.charCodeAt(0)); };
+type BIP = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> };
 
 /* ---------- interests (on this device only) ---------- */
 function bumpInterest(slug?: string) {
@@ -118,7 +125,15 @@ export function XApp({ items, providers, trending, listed, joined }: { items: Fe
   const [myR, setMyR] = useState<Record<string, 1>>({});
   const [fol, setFol] = useState<Record<string, 1>>({});
   const [unread, setUnread] = useState(0);
+  const [seenAt, setSeenAt] = useState('');
   const homeY = useRef(0);
+  const bip = useRef<BIP | null>(null);
+  const [sheet, setSheet] = useState<'' | 'ios' | 'other' | 'iospush'>('');
+  const [pushOn, setPushOn] = useState(false);
+  const [standalone, setStandalone] = useState(false);
+  const router = useRouter();
+  const [pull, setPull] = useState(0);
+  const [refreshing, setRefreshing] = useState(false);
   const bySlug = useMemo(() => new Map(providers.map((p) => [p.s, p])), [providers]);
   const byId = useMemo(() => new Map(providers.map((p) => [p.id, p])), [providers]);
 
@@ -126,7 +141,14 @@ export function XApp({ items, providers, trending, listed, joined }: { items: Fe
 
   const loadFeed = useCallback(async () => {
     const { data } = await supabaseBrowser.from('x_posts').select(POST_COLS).order('created_at', { ascending: false }).limit(40);
-    if (data) setDb(data as unknown as DbPost[]);
+    if (data) {
+      setDb(data as unknown as DbPost[]);
+      try {
+        const seen: string[] = JSON.parse(sessionStorage.getItem('psfx_seen') || '[]');
+        const fresh = (data as { id: string }[]).map((d) => d.id).filter((id) => !seen.includes(id)).slice(0, 40);
+        if (fresh.length) { sessionStorage.setItem('psfx_seen', JSON.stringify([...seen, ...fresh].slice(-300))); supabaseBrowser.rpc('x_view', { p_ids: fresh }).then(() => {}); }
+      } catch {}
+    }
   }, []);
   const loadMine = useCallback(async (uid: string) => {
     const [l, r, f, n] = await Promise.all([
@@ -149,6 +171,7 @@ export function XApp({ items, providers, trending, listed, joined }: { items: Fe
   useEffect(() => {
     setTheme((document.documentElement.dataset.psfx as 'dark' | 'light') || 'dark');
     try { localStorage.setItem('psfx_on', '1'); } catch {}
+    applyLang();
     try { setLoc({ l: {}, r: {}, b: {}, ...JSON.parse(localStorage.getItem('psfx_state') || '{}') }); } catch {}
     const fromUrl = (): View => {
       const u = new URLSearchParams(location.search);
@@ -170,6 +193,91 @@ export function XApp({ items, providers, trending, listed, joined }: { items: Fe
     const { data: sub } = supabaseBrowser.auth.onAuthStateChange((ev) => { if (ev === 'SIGNED_OUT') { setMe(null); setMyL({}); setMyR({}); setFol({}); setUnread(0); } });
     return () => { window.removeEventListener('popstate', pop); window.removeEventListener('scroll', sc); sub.subscription.unsubscribe(); };
   }, [loadFeed, ensure]);
+
+  // light haptic tick on taps (Android; iPhone browsers do not allow web vibration)
+  useEffect(() => {
+    const f = (e: Event) => { const t = e.target as HTMLElement; if (t.closest('.xapp button, .xapp a') && 'vibrate' in navigator) { try { navigator.vibrate(8); } catch {} } };
+    document.addEventListener('click', f, true);
+    return () => document.removeEventListener('click', f, true);
+  }, []);
+  // pull down to refresh (data only, layout stays)
+  useEffect(() => {
+    if (view.v !== 'home' && view.v !== 'notifs' && view.v !== 'requests') return;
+    let y0 = -1; let d = 0;
+    const s = (e: TouchEvent) => { y0 = window.scrollY <= 0 ? e.touches[0].clientY : -1; d = 0; };
+    const m = (e: TouchEvent) => { if (y0 < 0) return; d = Math.max(0, e.touches[0].clientY - y0); if (d > 0 && window.scrollY <= 0) setPull(Math.min(90, d * 0.5)); };
+    const en = async () => {
+      if (y0 >= 0 && d * 0.5 >= 60) {
+        setRefreshing(true); setPull(56);
+        try { if ('vibrate' in navigator) navigator.vibrate(12); } catch {}
+        await Promise.all([loadFeed(), me ? loadMine(me.user_id) : Promise.resolve()]);
+        router.refresh();
+        setTimeout(() => { setRefreshing(false); setPull(0); }, 400);
+      } else setPull(0);
+      y0 = -1; d = 0;
+    };
+    window.addEventListener('touchstart', s, { passive: true });
+    window.addEventListener('touchmove', m, { passive: true });
+    window.addEventListener('touchend', en);
+    return () => { window.removeEventListener('touchstart', s); window.removeEventListener('touchmove', m); window.removeEventListener('touchend', en); };
+  }, [view.v, me, loadFeed, loadMine, router]);
+
+  // swipe left/right on the home screen switches For you / Find a service
+  useEffect(() => {
+    if (view.v !== 'home') return;
+    let x0 = 0, y0 = 0, on = false;
+    const s = (e: TouchEvent) => { const t = e.target as HTMLElement; if (t.closest('input,textarea,select,.x-chips,.x-list')) { on = false; return; } x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; on = true; };
+    const en = (e: TouchEvent) => {
+      if (!on) return; on = false;
+      const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
+      if (Math.abs(dx) > 70 && Math.abs(dy) < 50) { setTab(dx < 0 ? 'find' : 'for'); window.scrollTo(0, 0); }
+    };
+    window.addEventListener('touchstart', s, { passive: true });
+    window.addEventListener('touchend', en);
+    return () => { window.removeEventListener('touchstart', s); window.removeEventListener('touchend', en); };
+  }, [view.v]);
+
+  useEffect(() => {
+    const sa = window.matchMedia('(display-mode: standalone)').matches || (navigator as Navigator & { standalone?: boolean }).standalone === true;
+    setStandalone(!!sa);
+    const h = (e: Event) => { e.preventDefault(); bip.current = e as BIP; };
+    window.addEventListener('beforeinstallprompt', h);
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js', { scope: '/', updateViaCache: 'none' }).then(async (r) => { try { setPushOn(!!(await r.pushManager.getSubscription())); } catch {} }).catch(() => {});
+    return () => window.removeEventListener('beforeinstallprompt', h);
+  }, []);
+  const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const install = async () => {
+    setDrawer(false);
+    if (standalone) return say('The app is already installed on this device');
+    if (bip.current) { await bip.current.prompt(); const c = await bip.current.userChoice; bip.current = null; if (c.outcome === 'accepted') say('PortServiceFinder is on your home screen'); return; }
+    setSheet(isIOS() ? 'ios' : 'other');
+  };
+  const enablePush = async () => {
+    setDrawer(false);
+    if (!me) return needLogin();
+    if (!('serviceWorker' in navigator) || !('PushManager' in window)) { if (isIOS() && !standalone) return setSheet('iospush'); return say('This browser does not support notifications'); }
+    try {
+      const perm = await Notification.requestPermission();
+      if (perm !== 'granted') return say('Notifications are blocked in your browser settings');
+      const reg = await navigator.serviceWorker.ready;
+      const sub = (await reg.pushManager.getSubscription()) || (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(VAPID_PUBLIC) }));
+      const j = sub.toJSON();
+      const { error } = await supabaseBrowser.from('x_push_subs').upsert({ endpoint: j.endpoint, user_id: me.user_id, p256dh: j.keys?.p256dh || '', auth: j.keys?.auth || '' }, { onConflict: 'endpoint' });
+      if (error) throw error;
+      setPushOn(true); say('Notifications are on 🔔');
+    } catch (e) { say(plain(e)); }
+  };
+
+  useEffect(() => { try { setSeenAt(localStorage.getItem('psfx_seen_at') || ''); } catch {} }, []);
+  const newestAt = db[0]?.created_at || '';
+  useEffect(() => {
+    if (view.v === 'home' && newestAt && newestAt > seenAt) { setSeenAt(newestAt); try { localStorage.setItem('psfx_seen_at', newestAt); } catch {} }
+  }, [view.v, newestAt, seenAt]);
+  const homeDot = view.v !== 'home' && !!newestAt && !!seenAt && newestAt > seenAt;
+  useEffect(() => {
+    const t = setInterval(() => { if (document.visibilityState === 'visible') { loadFeed(); if (me) loadMine(me.user_id); } }, 120000);
+    return () => clearInterval(t);
+  }, [loadFeed, loadMine, me]);
 
   const go = useCallback((n: View) => {
     if (n.v === 'port') bumpInterest(n.a);
@@ -257,6 +365,7 @@ export function XApp({ items, providers, trending, listed, joined }: { items: Fe
         <div className="x-pr">
           <div className="x-hd"><b>{i.author}</b>{i.badge && <Badge />}<span>{i.op ? (i.handle === 'operator' ? 'Operator' : 'Company') : '@' + i.handle.slice(0, 20)}</span><span>·</span><span>{ago(i.at)}</span></div>
           <div className="x-tx"><Rich text={i.text} /></div>
+          {(i.kind === 'post' && i.handle !== 'portservicefinder') && <a className="x-trl" href={translateUrl(i.text)} target="_blank" rel="noopener" onClick={(e) => e.stopPropagation()}>Translate post</a>}
           {i.img && <img className="x-img" src={i.img} alt="" loading="lazy" />}
           {i.req && (
             <div className="x-rq" onClick={(e) => e.stopPropagation()}>
@@ -273,6 +382,7 @@ export function XApp({ items, providers, trending, listed, joined }: { items: Fe
             <button aria-label="Like" className={lk ? 'lk' : ''} onClick={() => (db1 ? like(i.pid!) : me ? flipLoc('l', i.id) : needLogin())}><Ico d="heart" s={18.5} fill={lk} /><em>{nL || ''}</em></button>
             <span className="x-ac2">
               
+              <button aria-label="Bookmark" className={loc.b[i.id] ? 'bm' : ''} onClick={() => { if (!me) return needLogin(); flipLoc('b', i.id); if (!loc.b[i.id]) say('Saved to your Bookmarks'); }}><Ico d="bookmark" s={18.5} fill={!!loc.b[i.id]} /></button>
               <button aria-label="Share" onClick={() => { const u = location.origin + (i.pid ? '/x?post=' + i.pid : i.href.startsWith('/') ? i.href : '/providers/' + i.href); try { if (navigator.share) navigator.share({ url: u }); else { navigator.clipboard.writeText(u); say('Copied to clipboard'); } } catch {} }}><Ico d="share" s={18.5} /></button>
             </span>
           </div>
@@ -297,16 +407,16 @@ export function XApp({ items, providers, trending, listed, joined }: { items: Fe
         <div className="x-bar"><button className="x-ib" onClick={back} aria-label="Back"><Ico d="back" s={20} w={2} /></button><div className="x-tt"><b>{title}</b>{sub && <small>{sub}</small>}</div></div>
       ) : (
         <div className="x-bar m">
-          <button className="x-me" onClick={() => setDrawer(true)} aria-label="Open menu">{me ? <Av name={me.name} handle={me.provider_id ? byId.get(me.provider_id)?.s || me.name : me.name} size={32} /> : <Ico d="user" s={18} />}</button>
+          <button className="x-me" onClick={() => setDrawer(true)} aria-label="Open menu">{unread > 0 && <i className="x-bdot av" />}{me ? <Av name={me.name} handle={me.provider_id ? byId.get(me.provider_id)?.s || me.name : me.name} size={32} /> : <Ico d="user" s={18} />}</button>
           <span className="x-mid"><LogoMark size={27} /></span>
-          <button className="x-ib r" onClick={() => go({ v: 'search' })} aria-label="Search"><Ico d="search" s={21} /></button>
+          <button className="x-ib r big" onClick={() => go({ v: 'search' })} aria-label="Search"><Ico d="search" s={25} w={2.1} /></button>
         </div>
       )}
       {tabs}
     </header>
   );
-  const Tabs = <T extends string>({ list, on, set }: { list: [T, string][]; on: T; set: (t: T) => void }) => (
-    <nav className="x-tabs">{list.map(([k, l]) => <button key={k} className={on === k ? 'on' : ''} onClick={() => set(k)}><span>{l}</span></button>)}</nav>
+  const Tabs = <T extends string>({ list, on, set, cls }: { list: [T, string][]; on: T; set: (t: T) => void; cls?: string }) => (
+    <nav className={'x-tabs' + (cls ? ' ' + cls : '')}>{list.map(([k, l]) => <button key={k} className={on === k ? 'on' : ''} onClick={() => set(k)}><span>{l}</span></button>)}</nav>
   );
   const Empty = ({ t, s, cta }: { t: string; s: string; cta?: React.ReactNode }) => <div className="x-empty"><h2>{t}</h2><p>{s}</p>{cta}</div>;
 
@@ -318,7 +428,7 @@ export function XApp({ items, providers, trending, listed, joined }: { items: Fe
   let body: React.ReactNode = null;
   if (view.v === 'home') {
     body = (<>
-      <Head tabs={<Tabs list={[['for', 'For you'], ['find', 'Find a service']]} on={tab} set={(t) => { setTab(t); window.scrollTo(0, 0); }} />} />
+      <Head tabs={<Tabs cls="home" list={[['for', 'For you'], ['find', 'Find a service']]} on={tab} set={(t) => { setTab(t); window.scrollTo(0, 0); }} />} />
       {tab === 'find' ? <FindView providers={providers} trending={trending} go={go} Cell={Cell} /> : (<>
         <div className="x-stats"><span><b>{listed.toLocaleString('en-US')}</b> companies</span><span><b className="g">+{joined}</b> joined in 30 days</span></div>
         <div className="x-ask" onClick={() => go({ v: 'find' })}>
@@ -394,7 +504,7 @@ export function XApp({ items, providers, trending, listed, joined }: { items: Fe
     <div className="xapp">
       <aside className="x-left">
         <button className="x-logo" onClick={() => { setTab('for'); go({ v: 'home' }); }} aria-label="Home"><LogoMark size={32} /></button>
-        {NAV.map(([v, d, l]) => <button key={v} className={'x-nav' + (view.v === v ? ' on' : '')} onClick={() => { if (v === 'home') setTab('for'); go({ v }); }}><span className="x-ni"><Ico d={d} s={26} w={view.v === v ? 2.4 : 1.8} />{v === 'notifs' && unread > 0 && <i className="x-dot">{unread > 9 ? '9+' : unread}</i>}</span><span>{l}</span></button>)}
+        {NAV.map(([v, d, l]) => <button key={v} className={'x-nav' + (view.v === v ? ' on' : '')} onClick={() => { if (v === 'home') setTab('for'); go({ v }); }}><span className="x-ni"><Ico d={d} s={26} w={view.v === v ? 2.4 : 1.8} />{v === 'notifs' && unread > 0 && <i className="x-dot">{unread > 9 ? '9+' : unread}</i>}{v === 'home' && homeDot && <i className="x-bdot" />}</span><span>{l}</span></button>)}
         <button className="x-nav" onClick={toggleTheme}><Ico d="bulb" s={26} /><span>{theme === 'dark' ? 'Light mode' : 'Dark mode'}</span></button>
         <button className="x-big" onClick={primary}><span>{isCo ? 'Post' : 'Get quotes'}</span><Ico d="plus" s={24} w={2.4} /></button>
         {me ? (
@@ -404,7 +514,7 @@ export function XApp({ items, providers, trending, listed, joined }: { items: Fe
         )}
       </aside>
 
-      <main className="x-main">{body}</main>
+      <main className="x-main">{pull > 0 && <div className={'x-ptr' + (refreshing ? ' go' : '')} style={{ height: pull }}><i style={{ transform: refreshing ? undefined : `rotate(${pull * 4}deg)` }} /></div>}{body}</main>
 
       <aside className="x-right">
         <div className="x-sbox" onClick={() => go({ v: 'search' })}><Ico d="search" s={18} /><span>Search ports, companies, services</span></div>
@@ -431,7 +541,7 @@ export function XApp({ items, providers, trending, listed, joined }: { items: Fe
         <nav className={'x-bot' + (hide ? ' hid' : '')} aria-label="Main">
           {([['home', 'home', 'Home'], ['search', 'search', 'Search'], ['find', 'anchor', 'Find a service'], ['notifs', 'bell', 'Notifications'], ['chat', 'chat', 'Chat']] as [View['v'], string, string][]).map(([v, d, l]) => (
             <button key={v} className={view.v === v ? 'on' : ''} onClick={() => { if (v === 'home') setTab('for'); if (v === 'home' && view.v === 'home') window.scrollTo({ top: 0, behavior: 'smooth' }); else go({ v }); }} aria-label={l}>
-              <span className="x-ni"><Ico d={d} s={26} w={view.v === v ? 2.5 : 2} fill={view.v === v && (v === 'home' || v === 'notifs' || v === 'chat')} />{v === 'notifs' && unread > 0 && <i className="x-dot">{unread > 9 ? '9+' : unread}</i>}</span>
+              <span className="x-ni"><Ico d={d} s={26} w={view.v === v ? 2.5 : 2} fill={view.v === v && (v === 'home' || v === 'notifs' || v === 'chat')} />{v === 'notifs' && unread > 0 && <i className="x-dot">{unread > 9 ? '9+' : unread}</i>}{v === 'home' && homeDot && <i className="x-bdot" />}</span>
             </button>
           ))}
         </nav>
@@ -448,14 +558,34 @@ export function XApp({ items, providers, trending, listed, joined }: { items: Fe
             <button className="x-dwi" onClick={() => go({ v: 'find' })}><Ico d="anchor" />Find a service</button>
             <button className="x-dwi" onClick={() => go({ v: 'request' })}><Ico d="mail" />Get quotes</button>
             <button className="x-dwi" onClick={() => go({ v: 'requests' })}><Ico d="mail" />Port requests</button>
+            <button className="x-dwi" onClick={() => go({ v: 'saved' })}><Ico d="bookmark" />Bookmarks</button>
             <button className="x-dwi" onClick={() => go({ v: 'tools' })}><Ico d="tool" />Voyage tools</button>
             <a className="x-dwi" href="/blog"><Ico d="book" />Guides</a>
+            {!standalone && <button className="x-dwi" onClick={install}><Ico d="phone" />Install the app</button>}
+            {me && !pushOn && <button className="x-dwi" onClick={enablePush}><Ico d="bell" />Turn on notifications</button>}
             {(!me || me.kind === 'operator') && <a className="x-dwi" href="/for-providers/signup"><Ico d="biz" />List your company</a>}
             <hr />
             <button className="x-dwi sm" onClick={() => go({ v: me ? 'settings' : 'login' })}><Ico d="gear" s={20} />Settings and privacy</button>
             <a className="x-dwi sm" href="/contact"><Ico d="help" s={20} />Help Center</a>
             {me && <button className="x-dwi sm" onClick={signOut}><Ico d="back" s={20} />Log out</button>}
             <button className="x-bulb" onClick={toggleTheme} aria-label="Switch theme"><Ico d="bulb" s={24} /></button>
+          </div>
+        </div>
+      )}
+      {sheet && (
+        <div className="x-sheet" onClick={() => setSheet('')}>
+          <div onClick={(e) => e.stopPropagation()}>
+            {sheet === 'ios' || sheet === 'iospush' ? (<>
+              <b>{sheet === 'ios' ? 'Add PortServiceFinder to your Home Screen' : 'First add the app to your Home Screen'}</b>
+              <p className="x-mu" style={{ marginBottom: 8 }}>{sheet === 'ios' ? 'iPhone installs web apps from Safari in two taps:' : 'On iPhone, notifications work once the app is on your Home Screen:'}</p>
+              <div className="x-step2"><span>1</span>Tap the <b>Share</b> button <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M12 3.5v12M7.5 8 12 3.5 16.5 8M4.5 14v5.5a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1V14" /></svg> at the bottom of Safari</div>
+              <div className="x-step2"><span>2</span>Choose <b>Add to Home Screen</b>, then <b>Add</b></div>
+              {sheet === 'iospush' && <div className="x-step2"><span>3</span>Open PortServiceFinder from your Home Screen and tap <b>Turn on notifications</b></div>}
+            </>) : (<>
+              <b>Install PortServiceFinder</b>
+              <p className="x-mu">Open your browser menu (⋮) and choose <b>Install app</b> or <b>Add to Home screen</b>.</p>
+            </>)}
+            <button className="x-btn ol full" onClick={() => setSheet('')}>Got it</button>
           </div>
         </div>
       )}
@@ -631,14 +761,14 @@ function Notifs({ me, Head, go, onRead }: { me: Me | null; Head: (x: { title?: s
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [me?.user_id]);
-  const TXT: Record<string, [string, string, string]> = { like: ['heart', '#f91880', 'liked your post'], repost: ['repost', '#00ba7c', 'reposted your post'], reply: ['reply', '#1d9bf0', 'replied to your post'], follow: ['user', '#d6a838', 'followed your company'], mention: ['chat', '#1d9bf0', 'mentioned you'] };
+  const TXT: Record<string, [string, string, string]> = { like: ['heart', '#f91880', 'liked your post'], repost: ['repost', '#00ba7c', 'reposted your post'], reply: ['reply', '#1d9bf0', 'replied to your post'], follow: ['user', '#d6a838', 'followed your company'], mention: ['chat', '#1d9bf0', 'mentioned you'], request: ['mail', '#d6a838', 'A new quote request came in for your company. Tap to open your dashboard.'] };
   return (<>
     <Head title="Notifications" />
     {!me ? <div className="x-empty"><h2>Nothing to see here — yet</h2><p>Log in to see likes, replies and new followers.</p><button className="x-btn" onClick={() => go({ v: 'login' })}>Log in or join</button></div>
       : list === null ? <div className="x-load" />
       : !list.length ? <div className="x-empty"><h2>Nothing to see here — yet</h2><p>Likes, replies and new followers will show up here.</p></div>
       : list.map((n) => { const t = TXT[n.kind] || ['bell', '#71767b', n.kind]; return (
-        <div key={n.id} className={'x-ntf' + (n.read ? '' : ' new')} onClick={() => n.post_id && go({ v: 'post', a: n.post_id })}>
+        <div key={n.id} className={'x-ntf' + (n.read ? '' : ' new')} onClick={() => (n.kind === 'request' ? (location.href = '/for-providers/dashboard') : n.post_id && go({ v: 'post', a: n.post_id }))}>
           <span style={{ color: t[1] }}><Ico d={t[0]} s={26} fill={n.kind === 'like'} /></span>
           <div><Av name={n.actor} handle={n.actor} size={32} /><p><b>{n.actor}</b> {t[2]}</p><small className="x-mu">{ago(n.created_at)}</small></div>
         </div>); })}
@@ -1038,6 +1168,11 @@ function Settings({ me, theme, toggleTheme, Head, go, signOut }: { me: Me; theme
       {msg && <small>{msg}</small>}
     </div>
     <div className="x-set"><span><b>Stay logged in</b><small>You stay logged in on this device until you log out. Your browser can also save your email and password.</small></span></div>
+    <h2 className="x-h2">Language</h2>
+    <label className="x-set"><span><b>App language</b><small>PortServiceFinder opens in English. Pick your language to translate the whole app.</small></span>
+      <select className="x-in sel" value={getLang()} onChange={(e) => setLang(e.target.value)}>{LANGS.map(([c, n]) => <option key={c} value={c}>{n}</option>)}</select></label>
+    <h2 className="x-h2">App</h2>
+    <a className="x-set" href="/x?v=home" onClick={(e) => { e.preventDefault(); document.querySelector<HTMLButtonElement>('.x-me')?.click(); }}><span><b>Install the app and turn on notifications</b><small>Open the menu and tap “Install the app” or “Turn on notifications”.</small></span><Ico d="chev" s={18} /></a>
     <h2 className="x-h2">Display</h2>
     <button className="x-set" onClick={toggleTheme}><span><b>Dark mode</b><small>{theme === 'dark' ? 'On' : 'Off'}</small></span><span className={'x-sw' + (theme === 'dark' ? ' on' : '')}><i /></span></button>
     <h2 className="x-h2">More</h2>
@@ -1053,7 +1188,10 @@ function Settings({ me, theme, toggleTheme, Head, go, signOut }: { me: Me; theme
 function RequestView({ initial, onClose, onPublished }: { initial: string; onClose: () => void; onPublished?: () => void }) {
   const [svc0, port0, country0, portName0] = initial.split('|');
   const [pub, setPub] = useState(true);
-  const [svc, setSvc] = useState(svc0 || '');
+  const initCat = svc0 === 'agent' || svc0 === 'chandler' ? svc0 : svc0 === 'other' ? 'other' : svc0 ? 'marine' : '';
+  const [cat, setCat] = useState(initCat);
+  const [svc, setSvc] = useState(initCat === 'marine' ? svc0 : '');
+  const [other, setOther] = useState('');
   const [port, setPort] = useState<PortRef | null>(port0 ? portBySlug(port0) : portName0 ? ALL_PORTS.find((p) => p.name.toLowerCase() === portName0.toLowerCase() && (!country0 || p.country === country0)) || null : null);
   const [pq, setPq] = useState('');
   const [text, setText] = useState('');
@@ -1062,12 +1200,13 @@ function RequestView({ initial, onClose, onPublished }: { initial: string; onClo
   const [busy, setBusy] = useState(false); const [done, setDone] = useState<number | null>(null); const [err, setErr] = useState('');
   const inCountry = useMemo(() => (country0 ? ALL_PORTS.filter((p) => p.country === country0) : []), [country0]);
   const hits = useMemo(() => { const n = norm(pq); if (inCountry.length && n.length < 2) return inCountry.slice(0, 40); return n.length < 2 ? [] : (inCountry.length ? inCountry : ALL_PORTS).filter((p) => norm(p.name).includes(n)).slice(0, 12); }, [pq, inCountry]);
-  const ok = !!(svc && port && text.trim().length >= 5 && name.trim() && /\S+@\S+\.\S+/.test(email));
+  const serviceType = cat === 'marine' ? svc : cat;
+  const ok = !!(cat && (cat !== 'marine' || svc) && (cat !== 'other' || other.trim().length >= 3) && port && text.trim().length >= 5 && name.trim() && /\S+@\S+\.\S+/.test(email));
   const send = async () => {
     if (!ok || !port || busy) return;
     setBusy(true); setErr('');
     try {
-      const r = await submitRfq({ country: port.country, port: port.name, serviceType: svc, vesselType: vessel, eta: '', requirementDetails: text.trim(), urgency: urgent ? 'urgent' : 'standard', operatorName: name.trim(), operatorEmail: email.trim(), operatorPhone: phone.trim() });
+      const r = await submitRfq({ country: port.country, port: port.name, serviceType, vesselType: vessel, eta: '', requirementDetails: cat === 'other' ? `Service needed: ${other.trim()}\n\n${text.trim()}` : text.trim(), urgency: urgent ? 'urgent' : 'standard', operatorName: name.trim(), operatorEmail: email.trim(), operatorPhone: phone.trim() });
       if (r.ok) {
         if (pub && r.rfqId) { const p = await supabaseBrowser.rpc('x_publish_request', { p_rfq: r.rfqId }); if (!p.error) onPublished?.(); }
         setDone(r.distributedCount);
@@ -1093,15 +1232,22 @@ function RequestView({ initial, onClose, onPublished }: { initial: string; onClo
             <div><input className="x-in" value={pq} onChange={(e) => setPq(e.target.value)} placeholder={country0 ? `Type a port in ${country0}` : 'Type a port name'} />{hits.map((p) => <button key={p.slug} className="x-opt" onClick={() => { setPort(p); setPq(''); }}>{p.flag} {p.name} <small>{p.country}</small></button>)}</div>
           )}
           <div className="x-lbl">🧰 Service</div>
-          <div className="x-tags">{QUICK.map((k) => <button key={k} className={svc === k ? 'on' : ''} onClick={() => setSvc(k)}>{EMO[k] || '🔧'} {svcLabel(k)}</button>)}
-            <select className="x-in sel" value={QUICK.includes(svc) ? '' : svc} onChange={(e) => setSvc(e.target.value)}><option value="">More services…</option>{SERVICES.filter((s) => !QUICK.includes(s.key)).map((s) => <option key={s.key} value={s.key}>{s.label}</option>)}</select>
-          </div>
+          <div className="x-cats rq">{([['agent', '🧭', 'Ship agent'], ['chandler', '📦', 'Ship chandler'], ['marine', '🔧', 'Marine services'], ['other', '✏️', 'Others']] as const).map(([k, e, l]) => (
+            <button key={k} className={cat === k ? 'on' : ''} onClick={() => setCat(k)}><span>{e}</span><b>{l}</b></button>
+          ))}</div>
+          {cat === 'marine' && (
+            <div className="x-list box">{MARINE_SERVICES.map((m) => <button key={m.key} className={svc === m.key ? 'on' : ''} onClick={() => setSvc(m.key)}><span>{EMO[m.key] || '🔧'} {m.label}</span>{svc === m.key && <small>✓</small>}</button>)}
+              <button onClick={() => { setCat('other'); setSvc(''); }}><span>✏️ Not in the list? Choose Others</span></button></div>
+          )}
+          {cat === 'other' && (
+            <label className="x-fld"><span>What service do you need?</span><textarea value={other} maxLength={250} rows={3} onChange={(e) => setOther(e.target.value)} placeholder="e.g. Hull inspection with ROV, radar spare part delivery" /><small>{250 - other.length} characters left</small></label>
+          )}
           <label className="x-urg"><input type="checkbox" checked={urgent} onChange={(e) => setUrgent(e.target.checked)} /> ⚡ Urgent (within 24 hours)</label>
           <div className="x-lbl">Your details</div>
-          <input className="x-in" value={name} onChange={(e) => setName(e.target.value)} placeholder="Your name or company" autoComplete="name" />
-          <input className="x-in" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email for quotes" type="email" autoComplete="email" />
-          <input className="x-in" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="Phone / WhatsApp (optional)" type="tel" autoComplete="tel" />
-          <input className="x-in" value={vessel} onChange={(e) => setVessel(e.target.value)} placeholder="Vessel type (optional)" />
+          <label className="x-fld"><span>Name or company</span><input value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Blue Sea Shipping" autoComplete="name" /></label>
+          <label className="x-fld"><span>Email (quotes come here)</span><input value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@company.com" type="email" autoComplete="email" /></label>
+          <label className="x-fld"><span>Phone / WhatsApp (optional)</span><input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+44 20 0000 0000" type="tel" autoComplete="tel" /></label>
+          <label className="x-fld"><span>Vessel type (optional)</span><input value={vessel} onChange={(e) => setVessel(e.target.value)} placeholder="e.g. Bulk carrier, 58,000 DWT" /></label>
           {err && <p className="x-err">{err}</p>}
           <label className="x-urg"><input type="checkbox" checked={pub} onChange={(e) => setPub(e.target.checked)} /> 📣 Also post it on the feed so more companies can reply</label>
           <p className="x-mu sm">Your request goes to matching companies in that port and they reply to your email. On the feed we show only the port, service, vessel type and your text: your name, email and phone stay private.</p>
@@ -1188,8 +1334,10 @@ html[data-psfx=dark] .xapp{--bg:#000;--fg:#e7e9ea;--mu:#71767b;--ln:#2f3336;--hv
 .x-empty h2{font-size:31px;line-height:36px;font-weight:800}.x-empty p{color:var(--mu)}.x-empty .x-btn{height:52px;padding:0 32px!important;font-size:17px;margin-top:16px}
 .x-endpad{height:120px}
 .x-go{margin-left:auto;color:var(--mu)}
+.x-tabs.home{justify-content:space-evenly}.x-tabs.home button{flex:0 0 auto;font-size:17px;padding:0 6px!important}
+.x-ib.big{width:42px;height:42px}
 .x-sugg{border-bottom:1px solid var(--ln);padding:12px 0 4px}.x-sugg h3{font-size:20px;font-weight:800;padding:0 16px}.x-sugg>p{padding:2px 16px 4px}
-.x-stats{display:grid;grid-template-columns:1fr 1fr;text-align:center;gap:4px;padding:10px 8px;border-bottom:1px solid var(--ln);color:var(--mu);font-size:14px}.x-stats b{color:var(--fg)}.x-stats b.g{color:#00ba7c}
+.x-stats{display:flex;justify-content:space-evenly;text-align:center;gap:4px;padding:10px 8px;font-size:15.5px!important;border-bottom:1px solid var(--ln);color:var(--mu);font-size:14px}.x-stats b{color:var(--fg)}.x-stats b.g{color:#00ba7c}
 .x-find{padding-bottom:8px}
 .x-fhd{padding:16px 16px 8px}.x-fhd h2{font-size:23px;line-height:28px;font-weight:800}.x-fhd p{color:var(--mu);margin-top:4px}
 .x-step{display:flex!important;align-items:center;gap:12px;width:calc(100% - 32px);margin:8px 16px 0;padding:12px 14px!important;border:1px solid var(--ln)!important;border-radius:16px;color:var(--fg)}
@@ -1265,6 +1413,21 @@ html[data-psfx=dark] .xapp{--bg:#000;--fg:#e7e9ea;--mu:#71767b;--ln:#2f3336;--hv
 .x-pill{align-self:flex-start;border:1px solid var(--ln)!important;border-radius:99px;padding:6px 12px!important;font-weight:600}.x-pill.on{background:var(--ch)}
 .x-urg{display:flex;gap:8px;align-items:center;margin-top:6px;font-weight:600}
 .x-err{color:#f4212e;font-size:14px}
+.x-bdot{position:absolute;top:-2px;right:-4px;width:10px;height:10px;border-radius:50%;background:#1d9bf0;border:2px solid var(--bg)}
+.x-me{position:relative;overflow:visible!important}.x-bdot.av{top:-1px;right:-1px;z-index:2}
+.x-trl{display:inline-block;color:#1d9bf0!important;font-size:14px;margin-top:4px}
+.x-step2{display:flex;align-items:center;gap:10px;padding:10px 0;font-size:16px;flex-wrap:wrap}.x-step2>span{width:26px;height:26px;border-radius:50%;background:var(--acb);color:#0d1b4a;display:grid;place-items:center;font-weight:800;flex:none}
+.x-fld{display:flex;flex-direction:column;gap:2px;border:1px solid var(--ln);border-radius:8px;padding:8px 12px}
+.x-fld:focus-within{border-color:var(--acb);box-shadow:0 0 0 1px var(--acb)}
+.x-fld>span{font-size:13px;color:var(--mu)}.x-fld:focus-within>span{color:var(--acb)}
+.x-fld input,.x-fld textarea{background:none;border:0;outline:0;color:var(--fg);font:inherit;font-size:17px;padding:2px 0;resize:none;width:100%}
+.x-fld small{color:var(--mu);font-size:12px;text-align:right}
+.x-cats.rq{padding:0;display:grid;grid-template-columns:1fr 1fr}.x-cats.rq button{grid-template-columns:28px 1fr}.x-cats.rq button span{grid-row:auto;font-size:20px}
+.x-list.box{border:1px solid var(--ln);border-radius:12px;max-height:320px;overflow-y:auto}
+.x-ptr{display:flex;justify-content:center;align-items:flex-end;overflow:hidden;color:var(--mu);font-size:13px;transition:height .15s}
+.x-ptr i{width:22px;height:22px;border-radius:50%;border:2.5px solid var(--ln);border-top-color:var(--acb);margin-bottom:8px}
+.x-ptr.go i{animation:xr .7s linear infinite}@keyframes xr{to{transform:rotate(360deg)}}
+body:has(.xapp){overscroll-behavior-y:contain}
 .x-phd{position:sticky;top:0;z-index:30;height:53px;margin-bottom:-53px;display:flex;align-items:center;gap:20px;padding:0 12px;transition:background .2s}
 .x-phd.on{background:var(--hd);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--ln)}
 .x-phd-t{min-width:0;opacity:0;transition:opacity .2s}.x-phd.on .x-phd-t{opacity:1}.x-phd-t b{display:block;font-size:17px;line-height:20px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.x-phd-t small{color:var(--mu);font-size:13px}
