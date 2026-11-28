@@ -1319,7 +1319,7 @@ const CSS = `
 html:has(.xapp){background:var(--xbg,#000)}
 html[data-psfx=light]:has(.xapp){--xbg:#fff}
 html[data-psfx=dark]:has(.xapp){--xbg:#000}
-body:has(.xapp){margin:0;background:var(--xbg);overflow-x:hidden}
+body:has(.xapp){margin:0;background:var(--xbg);overflow-x:clip;overflow-y:visible}
 body:has(.xapp) .bn,body:has(.xapp) .bn-space,body:has(.xapp) .mf-bar,body:has(.xapp) .mf-wrap{display:none!important}
 .xapp{--bg:#fff;--fg:#0f1419;--mu:#536471;--ln:#eff3f4;--hv:rgba(15,20,25,.03);--sf:#f7f9f9;--ch:#eff3f4;--ac:#946800;--acb:#d6a838;--hd:rgba(255,255,255,.85);--ov:rgba(0,0,0,.4);--sh:0 0 15px rgba(101,119,134,.2),0 0 3px rgba(101,119,134,.15)}
 html[data-psfx=dark] .xapp{--bg:#000;--fg:#e7e9ea;--mu:#71767b;--ln:#2f3336;--hv:rgba(231,233,234,.03);--sf:#16181c;--ch:#202327;--ac:#e2b54d;--acb:#d6a838;--hd:rgba(0,0,0,.65);--ov:rgba(91,112,131,.4);--sh:0 0 15px rgba(255,255,255,.2),0 0 3px rgba(255,255,255,.15)}
