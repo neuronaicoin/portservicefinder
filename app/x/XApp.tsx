@@ -54,6 +54,12 @@ const Badge = () => (
 /* ---------- helpers ---------- */
 const HUES = ['#1f6feb', '#0f766e', '#7c3aed', '#b45309', '#be123c', '#0369a1', '#15803d', '#4338ca', '#9d174d', '#0e7490'];
 const hue = (s: string) => { let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt(0)) | 0; return HUES[Math.abs(h) % HUES.length]; };
+function Flag({ e, s = 16 }: { e?: string; s?: number }) {
+  if (!e) return null;
+  const code = [...e].map((ch) => String.fromCharCode((ch.codePointAt(0) || 0) - 127397)).join('').toLowerCase();
+  if (!/^[a-z]{2}$/.test(code)) return <span>{e}</span>;
+  return <img className="x-flag" src={`https://flagcdn.com/w80/${code}.png`} alt="" width={Math.round(s * 1.4)} height={s} loading="lazy" style={{ width: Math.round(s * 1.4), height: s }} />;
+}
 const ini = (n: string) => n.replace(/[^A-Za-z0-9 ]/g, '').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase() || 'PS';
 const OFFICIAL = new Set(['portservicefinder', 'psfdata', 'requests']);
 const PICS = new Map<string, { a?: string; b?: string }>();
@@ -61,11 +67,11 @@ const banStyle = (key: string, fallback: string): React.CSSProperties => {
   const b = PICS.get(key)?.b;
   return b ? { backgroundImage: `url(${b})`, backgroundSize: 'cover', backgroundPosition: 'center' } : { background: `linear-gradient(135deg, ${hue(fallback)}, #0d1b4a)` };
 };
-function Av({ name, handle, size = 40 }: { name: string; handle: string; size?: number }) {
+function Av({ name, handle, size = 40, one }: { name: string; handle: string; size?: number; one?: boolean }) {
   const pic = PICS.get(handle)?.a;
   if (pic) return <img className="x-av" src={pic} alt="" width={size} height={size} style={{ width: size, height: size, objectFit: 'cover' }} loading="lazy" />;
   if (OFFICIAL.has(handle)) return <span className="x-av" style={{ width: size, height: size, background: '#08100a' }}><LogoMark size={size} /></span>;
-  return <span className="x-av" style={{ width: size, height: size, background: hue(handle), fontSize: size * 0.36 }}>{ini(name)}</span>;
+  return <span className="x-av" style={{ width: size, height: size, background: hue(handle), fontSize: size * (one ? 0.46 : 0.36) }}>{one ? ini(name).slice(0, 1) : ini(name)}</span>;
 }
 function ago(iso: string) {
   const d = Math.max(0, Date.now() - Date.parse(iso)); const h = 3600_000;
@@ -433,7 +439,7 @@ export function XApp({ items, providers, trending, listed, joined }: { items: Fe
         <div className="x-bar"><button className="x-ib" onClick={back} aria-label="Back"><Ico d="back" s={20} w={2} /></button><div className="x-tt"><b>{title}</b>{sub && <small>{sub}</small>}</div></div>
       ) : (
         <div className="x-bar m">
-          <button className="x-me" onClick={() => setDrawer(true)} aria-label="Open menu">{unread > 0 && <i className="x-bdot av" />}{me ? <Av name={me.name} handle={(me.provider_id && byId.get(me.provider_id)?.s) || me.handle || me.name} size={32} /> : <Ico d="user" s={18} />}</button>
+          <button className="x-me" onClick={() => setDrawer(true)} aria-label="Open menu">{unread > 0 && <i className="x-bdot av" />}{me ? <Av one name={me.name} handle={(me.provider_id && byId.get(me.provider_id)?.s) || me.handle || me.name} size={34} /> : <Ico d="user" s={23} />}</button>
           <span className="x-mid"><LogoMark size={27} /></span>
           <button className="x-ib r big" onClick={() => go({ v: 'search' })} aria-label="Search"><Ico d="search" s={25} w={2.1} /></button>
         </div>
@@ -556,7 +562,7 @@ export function XApp({ items, providers, trending, listed, joined }: { items: Fe
         </section>
         <section className="x-panel">
           <h3>Trending ports</h3>
-          {trending.map(([s, c], n) => { const p = portBySlug(s); return p && <button key={s} className="x-trd" onClick={() => go({ v: 'port', a: s })}><small>{n + 1} · Trending in {p.country}</small><b>{p.name} {p.flag}</b><small>{c} searches</small></button>; })}
+          {trending.map(([s, c], n) => { const p = portBySlug(s); return p && <button key={s} className="x-trd" onClick={() => go({ v: 'port', a: s })}><small>{n + 1} · Trending in {p.country}</small><b>{p.name} <Flag e={p.flag} s={13} /></b><small>{c} searches</small></button>; })}
         </section>
         <section className="x-panel">
           <h3>Who to follow</h3>
@@ -899,7 +905,7 @@ function FindView({ providers, go, Cell }: { providers: XProvider[]; trending?: 
   const pick = (k: typeof open) => { setOpen(open === k ? '' : k); setQ(''); setDone(false); };
   const catLabel = cat === 'marine' ? (svc ? svcLabel(svc) : 'Marine services') : cat ? svcLabel(cat) : '';
   const ready = !!country && !!cat && (cat !== 'marine' || !!svc);
-  const Step = ({ k, n, icon, label, value, disabled }: { k: typeof open; n: number; icon: string; label: string; value: string; disabled?: boolean }) => (
+  const Step = ({ k, n, icon, label, value, disabled }: { k: typeof open; n: number; icon: string; label: string; value: React.ReactNode; disabled?: boolean }) => (
     <button className={'x-step' + (open === k ? ' on' : '') + (value ? ' set' : '')} disabled={disabled} onClick={() => pick(k)}>
       <span className="x-sn">{value ? '✓' : n}</span><span className="x-se">{icon}</span>
       <span className="x-sl"><small>{label}</small><b>{value || 'Choose'}</b></span><Ico d="chev" s={18} />
@@ -907,10 +913,10 @@ function FindView({ providers, go, Cell }: { providers: XProvider[]; trending?: 
   );
   return (<div className="x-find" ref={top}>
     <div className="x-fhd"><h2>Find a service in any port</h2><p>Choose a country, a port and what you need. Then search.</p></div>
-    <Step k="country" n={1} icon="🌍" label="Country" value={country ? `${FLAG[country] || ''} ${country}` : ''} />
+    <Step k="country" n={1} icon="🌍" label="Country" value={country ? <><Flag e={FLAG[country]} /> {country}</> : ''} />
     {open === 'country' && (<div className="x-pick">
       <label className="x-sin"><Ico d="search" s={17} /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder={`Search ${COUNTRIES.length} countries`} /></label>
-      <div className="x-list">{countries.map((c) => <button key={c} onClick={() => { setCountry(c); setPort(''); setDone(false); setOpen('port'); setQ(''); toTop(); }}><span>{FLAG[c] || '🏳️'} {c}</span><small>{cCount.get(c) || ''}</small></button>)}
+      <div className="x-list">{countries.map((c) => <button key={c} onClick={() => { setCountry(c); setPort(''); setDone(false); setOpen('port'); setQ(''); toTop(); }}><span className="x-fl">{FLAG[c] ? <Flag e={FLAG[c]} /> : '🏳️'} {c}</span><small>{cCount.get(c) || ''}</small></button>)}
         {!countries.length && <p className="x-hint">No country matches “{q}”.</p>}</div>
     </div>)}
     <Step k="port" n={2} icon="📍" label="Port" value={portRef ? portRef.name : country && open !== 'port' && open !== 'country' ? `All ports in ${country}` : ''} disabled={!country} />
@@ -967,12 +973,12 @@ function SearchView({ q: q0, providers, trending, hide, onBack, go, Cell, onDraw
     return { cos, pl, svc, ports };
   }, [q, providers]);
   const PortRow = ({ p }: { p: PortRef }) => (
-    <button className="x-prow" onClick={() => go({ v: 'port', a: p.slug })}><span className="x-pin"><Ico d="pin" s={20} /></span><span><b>{p.name} {p.flag}</b><small>{p.country} · {providers.filter((x) => x.p.includes(p.slug)).length} companies</small></span></button>
+    <button className="x-prow" onClick={() => go({ v: 'port', a: p.slug })}><span className="x-pin"><Ico d="pin" s={20} /></span><span><b>{p.name} <Flag e={p.flag} s={13} /></b><small>{p.country} · {providers.filter((x) => x.p.includes(p.slug)).length} companies</small></span></button>
   );
   return (<>
     <header className={'x-top' + (hide ? ' hid' : '')}>
       <div className="x-bar">
-        <button className="x-me sm-only" onClick={onDrawer} aria-label="Open menu"><Ico d="user" s={18} /></button>
+        <button className="x-me sm-only" onClick={onDrawer} aria-label="Open menu"><Ico d="user" s={23} /></button>
         {q && <button className="x-ib" onClick={() => (q0 ? onBack() : setQ(''))} aria-label="Back"><Ico d="back" s={20} w={2} /></button>}
         <label className="x-sin"><Ico d="search" s={17} /><input autoFocus={!q0} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search port, company or service" enterKeyHint="search" />{q && <button onClick={() => setQ('')} aria-label="Clear"><Ico d="close" s={14} w={2.6} /></button>}</label>
       </div>
@@ -1011,7 +1017,7 @@ function PortView({ slug, providers, Head, Cell, go }: { slug: string; providers
   return (<>
     <Head title={port.name} sub={`${list.length} companies`} />
     <div className="x-phero">
-      <div className="x-pbig">{port.flag || '⚓'}</div>
+      <div className="x-pbig">{port.flag ? <Flag e={port.flag} s={40} /> : '⚓'}</div>
       <h1>{port.name}</h1><div className="x-mu">{port.country} · Port</div>
       <div className="x-row"><button className="x-btn" onClick={() => go({ v: 'request', q: '|' + slug })}>Get quotes in {port.name}</button><a className="x-btn ol" href={`/ports/${slug}`}>Port guide</a></div>
     </div>
@@ -1141,7 +1147,7 @@ function UserView({ handle, me, go, byId }: { handle: string; me: Me | null; Hea
       {u.bio && <p className="x-pfb">{u.bio}</p>}
       <div className="x-pfm">
         <span><Ico d="user" s={17} />{u.kind === 'provider' ? 'Company' : 'Operator'}</span>
-        {u.country && <span><Ico d="pin" s={17} />Based in {u.country} {flag}</span>}
+        {u.country && <span><Ico d="pin" s={17} />Based in {u.country} <Flag e={flag} s={13} /></span>}
         <span><Ico d="cal" s={17} />Joined {new Date(u.created_at).toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}</span>
       </div>
       <div className="x-ff"><span><b>{following}</b> Following</span></div>
@@ -1309,7 +1315,7 @@ function RequestView({ initial, onClose, onPublished }: { initial: string; onClo
         <div className="x-cf">
           <textarea autoFocus value={text} onChange={(e) => setText(e.target.value)} placeholder="What do you need? e.g. Fresh provisions for 22 crew, ETA Friday 🥩🥖" rows={4} maxLength={2000} />
           <div className="x-lbl">📍 Port</div>
-          {port ? <button className="x-pill on" onClick={() => setPort(null)}>{port.flag} {port.name}, {port.country} ✕</button> : (
+          {port ? <button className="x-pill on" onClick={() => setPort(null)}><Flag e={port.flag} s={13} /> {port.name}, {port.country} ✕</button> : (
             <div><input className="x-in" value={pq} onChange={(e) => setPq(e.target.value)} placeholder={country0 ? `Type a port in ${country0}` : 'Type a port name'} />{hits.map((p) => <button key={p.slug} className="x-opt" onClick={() => { setPort(p); setPq(''); }}>{p.flag} {p.name} <small>{p.country}</small></button>)}</div>
           )}
           <div className="x-lbl">🧰 Service</div>
@@ -1370,7 +1376,7 @@ html[data-psfx=dark] .xapp{--bx:rgba(226,181,77,.38);--hb:rgba(226,181,77,.10);-
 .x-mid{position:absolute;left:50%;transform:translateX(-50%);display:flex}
 .x-ib{width:36px;height:36px;display:grid!important;place-items:center;border-radius:99px;margin-left:-8px}.x-ib:hover{background:var(--ch)}
 .x-tt b{display:block;font-size:20px;line-height:24px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:70vw}.x-tt small{color:var(--mu);font-size:13px}
-.x-me{width:32px;height:32px;border-radius:50%;display:grid!important;place-items:center;background:var(--ch);color:var(--mu)!important;flex:none}
+.x-me{width:38px;height:38px;border-radius:50%;display:grid!important;place-items:center;background:var(--ch);color:var(--mu)!important;flex:none}
 .sm-only{display:none!important}
 .x-tabs{display:flex}
 .x-tabs button{flex:1;display:flex!important;justify-content:center;color:var(--mu)!important;font-weight:500;height:53px;align-items:center}
@@ -1548,7 +1554,7 @@ body:has(.xapp){overscroll-behavior-y:contain}
 .x-ni{position:relative;display:inline-flex}
 .x-dot{position:absolute;top:-5px;right:-8px;min-width:18px;height:18px;padding:0 5px;border-radius:99px;background:var(--acb);color:#0d1b4a;font-size:11px;font-style:normal;font-weight:700;line-height:18px;text-align:center;border:2px solid var(--bg)}
 .x-ib.r{margin-left:0;margin-right:-8px}
-.x-me .x-av{font-size:12px!important}
+.x-me .x-av{font-size:16px!important}
 .x-img{display:block;width:100%;max-height:510px;object-fit:cover;border-radius:16px;border:1px solid var(--ln);margin-top:12px}
 .x-post.big{cursor:default}.x-post.big .x-tx{font-size:17px;line-height:24px}
 .x-ff{margin-top:12px;color:var(--mu)}.x-ff b{color:var(--fg)}
@@ -1575,6 +1581,7 @@ body:has(.xapp){overscroll-behavior-y:contain}
 .x-ctl{display:flex;align-items:center;gap:2px;margin-left:-8px}.x-ctl .x-ib{margin-left:0!important;color:var(--acb)}.x-ctr{display:flex;align-items:center;gap:12px}
 .x-hash{font-weight:800;font-size:19px;width:36px;height:36px;display:grid!important;place-items:center}
 .x-emo{display:grid;grid-template-columns:repeat(8,1fr);gap:2px;border:1.5px solid var(--bx);border-radius:14px;padding:6px}.x-emo button{font-size:21px;height:36px;display:grid!important;place-items:center;border-radius:8px}.x-emo button:hover{background:var(--hb)!important}
+.x-flag{display:inline-block;vertical-align:-2px;border-radius:2px;object-fit:cover;box-shadow:0 0 0 1px rgba(0,0,0,.08)}.x-fl{display:inline-flex;align-items:center;gap:8px}
 @media (min-width:1400px){.x-left{width:300px}.x-main{width:680px}.x-right{width:400px}.x-big{width:250px}}
 @media (min-width:1700px){.x-main{width:740px}.x-right{width:420px}.x-left{width:320px}}
 @media (max-width:1265px){.x-left{width:88px;align-items:center}.x-nav>span:not(.x-ni),.x-acct span:nth-child(2){display:none}.x-big{width:52px;height:52px}.x-big span{display:none}.x-big svg{display:block}.x-acct{width:auto}}
