@@ -458,9 +458,9 @@ export function XApp({ items, providers, trending, listed, joined }: { items: Fe
       {tab === 'find' ? <FindView providers={providers} trending={trending} go={go} Cell={Cell} /> : (<>
         <div className="x-stats"><span><b>{listed.toLocaleString('en-US')}</b> companies</span><span><b className="g">+{joined}</b> joined in 30 days</span></div>
         <div className="x-ask" onClick={() => go({ v: 'find' })}>
-          <span className="x-av off" style={{ width: 40, height: 40 }}><Ico d="search" s={20} /></span>
+          <span className="x-askic"><Ico d="search" s={24} w={2.4} /></span>
           <div><b>Find an agent, chandler or service</b><small>Pick a country, a port and what you need</small></div>
-          <span className="x-go"><Ico d="chev" s={18} /></span>
+          <span className="x-askb">Search</span>
         </div>
         {feed.map((i, n) => (<Fragment key={i.id}>
           <Post i={i} />
@@ -1356,8 +1356,13 @@ html[data-psfx=dark] .xapp{--bx:rgba(226,181,77,.38);--hb:rgba(226,181,77,.10);-
 .x-tabs button span{position:relative;display:flex;align-items:center;height:100%}
 .x-tabs button.on{color:var(--fg)!important;font-weight:700}
 .x-tabs button.on span::after{content:'';position:absolute;left:0;right:0;bottom:0;height:4px;border-radius:99px;background:var(--acb)}
-.x-ask{display:flex;gap:12px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--ln);cursor:pointer}
-.x-ask b{display:block;font-size:17px;font-weight:600}.x-ask small{color:var(--mu);font-size:14px}
+.x-ask{display:flex;gap:14px;align-items:center;margin:12px 16px;padding:16px;border:2px solid var(--acb);border-radius:18px;background:var(--hb);cursor:pointer;transition:transform .15s,box-shadow .15s}
+.x-ask:hover{box-shadow:0 4px 18px rgba(214,168,56,.28);transform:translateY(-1px)}
+.x-ask>div{flex:1;min-width:0}
+.x-ask b{display:block;font-size:19px;line-height:24px;font-weight:800}.x-ask small{display:block;color:var(--mu);font-size:14px;margin-top:2px}
+.x-askic{width:50px;height:50px;flex:none;border-radius:50%;background:#0d1b4a;color:#e2b54d;display:grid;place-items:center}
+.x-askb{flex:none;background:var(--fg);color:var(--bg);font-weight:700;font-size:15px;border-radius:99px;padding:9px 18px}
+@media (max-width:420px){.x-ask{margin:10px 12px;padding:14px 12px;gap:10px}.x-ask b{font-size:17px;line-height:21px}.x-askic{width:42px;height:42px}.x-askb{padding:8px 13px;font-size:14px}}
 .x-chips{display:flex;gap:8px;padding:12px 16px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--ln)}.x-chips::-webkit-scrollbar{display:none}
 .x-chips button{flex:none;border:1px solid var(--ln)!important;border-radius:99px;padding:6px 14px!important;font-weight:600;font-size:14px;white-space:nowrap}.x-chips button:hover{background:var(--hv)}
 .x-av{display:grid;place-items:center;border-radius:50%;color:#fff;font-weight:700;flex:none;overflow:hidden}
