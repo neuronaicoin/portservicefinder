@@ -108,6 +108,9 @@ html[data-psfxon] .psf-header,html[data-psfxon] .psf-footer,html[data-psfxon] .b
 .xc-bot.hid{transform:translateY(100%)}
 .xc-bot a{flex:1;display:grid;place-items:center;height:53px;color:var(--xfg)}
 .xc-left{display:none}
+html[data-psfxon] .vh-strip>div{padding:8px 16px!important}
+html[data-psfxon] .vh-strip a{font-size:17px;font-weight:800!important}
+html[data-psfxon] .vh-free{background:rgba(0,186,124,.12);color:#00ba7c!important;border-radius:99px;padding:5px 12px;font-size:13px}
 html[data-psfxon] body{padding-top:53px;padding-bottom:calc(60px + env(safe-area-inset-bottom))}
 @media (min-width:601px){
   .xc-top,.xc-bot{display:none}
