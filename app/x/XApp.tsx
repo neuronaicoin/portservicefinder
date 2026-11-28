@@ -126,7 +126,7 @@ const POST_COLS = 'id,body,image_url,likes,replies,reposts,created_at,user_id,ki
 const LINK_RE = /(https?:\/\/|www\.|\b[a-z0-9-]+\.(com|net|org|io|co|uk|tr|gr|sg|nl|de|info|biz|me|app|xyz)\b)/i;
 const plain = (e: unknown) => (e && typeof e === 'object' && 'message' in e ? String((e as { message: string }).message) : 'Something went wrong').replace(/^.*?:\s*/, '');
 
-export function XApp({ items, providers, trending, listed, joined }: { items: FeedItem[]; providers: XProvider[]; trending: [string, number][]; listed: number; joined: number }) {
+export function XApp({ items, providers, trending, listed, joined, seo }: { items: FeedItem[]; providers: XProvider[]; trending: [string, number][]; listed: number; joined: number; seo?: React.ReactNode }) {
   const [view, setView] = useState<View>({ v: 'home' });
   const [tab, setTab] = useState<'for' | 'find'>('for');
   const [drawer, setDrawer] = useState(false);
@@ -319,7 +319,7 @@ export function XApp({ items, providers, trending, listed, joined }: { items: Fe
     if (n.v === 'profile') bumpInterest(bySlug.get(n.a || '')?.p[0]);
     if (view.v === 'home') homeY.current = window.scrollY;
     const u = n.v === 'profile' ? `?c=${n.a}` : n.v === 'port' ? `?port=${n.a}` : n.v === 'post' ? `?post=${n.a}` : n.v === 'u' ? `?u=${n.a}` : n.v === 'home' ? '' : `?v=${n.v}${n.q ? '&q=' + encodeURIComponent(n.q) : ''}`;
-    history.pushState(null, '', '/x' + u);
+    history.pushState(null, '', n.v === 'home' ? '/' : '/x' + u);
     setView(n); setDrawer(false);
     requestAnimationFrame(() => window.scrollTo(0, n.v === 'home' ? homeY.current : 0));
   }, [view.v, bySlug]);
@@ -482,6 +482,7 @@ export function XApp({ items, providers, trending, listed, joined }: { items: Fe
             </section>
           )}
         </Fragment>))}
+        {seo}
         <div className="x-endpad" />
       </>)}
     </>);
@@ -1593,6 +1594,13 @@ body:has(.xapp){overscroll-behavior-y:contain}
 .x-hash{font-weight:800;font-size:19px;width:36px;height:36px;display:grid!important;place-items:center}
 .x-emo{display:grid;grid-template-columns:repeat(8,1fr);gap:2px;border:1.5px solid var(--bx);border-radius:14px;padding:6px}.x-emo button{font-size:21px;height:36px;display:grid!important;place-items:center;border-radius:8px}.x-emo button:hover{background:var(--hb)!important}
 .x-flag{display:inline-block;vertical-align:-2px;border-radius:2px;object-fit:cover;box-shadow:0 0 0 1px rgba(0,0,0,.08)}.x-fl{display:inline-flex;align-items:center;gap:8px}
+.x-seo{padding:24px 16px 8px;border-top:1px solid var(--ln);color:var(--fg);font-size:15px;line-height:22px}
+.x-seo h1{font-size:22px;line-height:28px;font-weight:800;margin:0 0 8px}.x-seo h2{font-size:17px;font-weight:800;margin:20px 0 8px}
+.x-seo p{margin:0 0 8px;color:var(--mu)}.x-seo a{color:var(--fg)!important;text-decoration:underline!important;text-decoration-color:var(--bx)!important;text-underline-offset:3px}
+.x-seo ul,.x-seo ol{margin:0;padding-left:20px;display:grid;gap:6px}.x-seo li span{color:var(--mu)}.x-seo-st b{color:var(--fg)}
+.x-seo-tags{display:flex;flex-wrap:wrap;gap:8px}.x-seo-tags a{border:1.5px solid var(--bx);border-radius:99px;padding:5px 12px;text-decoration:none!important;font-size:14px;font-weight:600}
+.x-seo-faq details{border-bottom:1px solid var(--ln);padding:10px 0}.x-seo-faq summary{cursor:pointer;font-weight:700}.x-seo-faq p{margin-top:6px}
+.x-seo-links{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:22px;font-size:13px}.x-seo-links a{color:var(--mu)!important;text-decoration:none!important}.x-seo-copy{font-size:13px;margin-top:10px}
 @media (min-width:1400px){.x-left{width:300px}.x-main{width:680px}.x-right{width:400px}.x-big{width:250px}}
 @media (min-width:1700px){.x-main{width:740px}.x-right{width:420px}.x-left{width:320px}}
 @media (max-width:1265px){.x-left{width:88px;align-items:center}.x-nav>span:not(.x-ni),.x-acct span:nth-child(2){display:none}.x-big{width:52px;height:52px}.x-big span{display:none}.x-big svg{display:block}.x-acct{width:auto}}

@@ -26,12 +26,13 @@ const Ico = ({ d, w = 2 }: { d: string; w?: number }) => (
   <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={w} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={P[d]} /></svg>
 );
 const NAV: [string, string, string][] = [
-  ['/x', 'home', 'Home'], ['/x?v=search', 'search', 'Explore'], ['/x?v=find', 'anchor', 'Find a service'],
+  ['/', 'home', 'Home'], ['/x?v=search', 'search', 'Explore'], ['/x?v=find', 'anchor', 'Find a service'],
   ['/x?v=notifs', 'bell', 'Notifications'], ['/x?v=chat', 'chat', 'Chat'], ['/x?v=requests', 'mail', 'Port requests'],
   ['/x?v=tools', 'tool', 'Voyage tools'], ['/x?v=me', 'user', 'Profile'],
 ];
 const BOTTOM = NAV.slice(0, 5);
 const SKIP = ['/x', '/admin'];
+const isSkip = (p: string) => p === '/' || SKIP.some((s) => p === s || p.startsWith(s + '/'));
 
 export function XChrome() {
   const path = usePathname() || '/';
@@ -43,9 +44,8 @@ export function XChrome() {
   useEffect(() => {
     let enabled = true, app = false;
     try { const v = localStorage.getItem('psfx_on'); enabled = v !== '0'; app = v === '1'; } catch {}
-    const skip = SKIP.some((s) => path === s || path.startsWith(s + '/'));
+    const skip = isSkip(path);
     const root = document.documentElement;
-    if (app && path === '/') { router.replace('/x'); return; }
     if (app && path === '/requests') { router.replace('/x?v=requests'); return; }
     if (app && path === '/request-quote') {
       const u = new URLSearchParams(location.search);
@@ -85,10 +85,10 @@ export function XChrome() {
       <header className={'xc-top' + (hide ? ' hid' : '')}>
         <button onClick={back} aria-label="Back" className="xc-ib"><Ico d="back" /></button>
         <b className="xc-tt">{title}</b>
-        <a href="/x" aria-label="PortServiceFinder home" className="xc-logo"><LogoMark size={26} /></a>
+        <a href="/" aria-label="PortServiceFinder home" className="xc-logo"><LogoMark size={26} /></a>
       </header>
       <aside className="xc-left">
-        <a href="/x" className="xc-lg" aria-label="Home"><LogoMark size={32} /></a>
+        <a href="/" className="xc-lg" aria-label="Home"><LogoMark size={32} /></a>
         {NAV.map(([h, d, l]) => <a key={h} href={h} className="xc-nav"><Ico d={d} w={1.9} /><span>{l}</span></a>)}
         <a href="/x?v=request" className="xc-big"><span>Get quotes</span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"><path d="M12 5v14M5 12h14" /></svg></a>
       </aside>
