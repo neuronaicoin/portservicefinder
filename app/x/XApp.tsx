@@ -658,10 +658,12 @@ function Login({ onDone, onClose, note }: { onDone: (name?: string) => Promise<v
         <h1>{mode === 'login' ? 'Log in to PortServiceFinder' : 'Join PortServiceFinder'}</h1>
         {note && <p className="x-mu">{note}</p>}
         {mode === 'join' && !role ? (<>
-          <p className="x-mu">Free for everyone. Who are you?</p>
-          <button className="x-role" onClick={() => setRole('operator')}><span>🚢</span><span><b>Ship operator, owner or crew</b><small>Find services, follow companies, comment</small></span></button>
-          <a className="x-role" href="/for-providers/signup"><span>⚓</span><span><b>Service company</b><small>Agent, chandler or marine service: list your company free</small></span></a>
+          <p className="x-mu">Free for everyone. Choose your account type:</p>
+          <button className="x-role" onClick={() => setRole('operator')}><span>🚢</span><span><b>Ship owner, operator or crew</b><small>Create a free account here with your email. Request quotes, follow providers, like and comment.</small><em>Create account →</em></span></button>
+          <a className="x-role" href="/for-providers/signup"><span>⚓</span><span><b>Provider</b><small>Ship agents, ship chandlers, marine services and others. List your company free and receive quote requests.</small><em>List your company →</em></span></a>
+          <p className="x-mu sm">Just need a quote? <a className="x-lnk" href="/x?v=request">Request quotes without an account</a></p>
         </>) : (<>
+          {mode === 'join' && role === 'operator' && <p className="x-mu">Ship owner, operator or crew account. Free. <button className="x-lnk" onClick={() => setRole('')}>Change</button></p>}
           {mode === 'join' && <input className="x-in" value={name} onChange={(e) => setName(e.target.value)} placeholder="Your name or company" autoComplete="name" />}
           <input className="x-in" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email" type="email" autoComplete="email" />
           <input className="x-in" value={pw} onChange={(e) => setPw(e.target.value)} placeholder="Password (8+ characters)" type="password" autoComplete={mode === 'login' ? 'current-password' : 'new-password'} onKeyDown={(e) => e.key === 'Enter' && submit()} />
@@ -1428,6 +1430,7 @@ html[data-psfx=dark] .xapp{--bg:#000;--fg:#e7e9ea;--mu:#71767b;--ln:#2f3336;--hv
 .x-intent{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 16px 4px}.x-intent span{background:var(--ch);border-radius:99px;padding:4px 12px;font-weight:600;font-size:14px}.x-intent b{margin-left:auto;color:var(--mu);font-weight:500;font-size:14px}
 .x-reqbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:8px 16px;padding:12px;border-radius:16px;background:var(--sf);font-weight:600;font-size:14px}
 .x-tside{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:16px}.x-tside button{display:flex!important;flex-direction:column;gap:6px;border:1px solid var(--ln)!important;border-radius:16px;padding:18px 16px!important;text-align:left}.x-tside button:hover{background:var(--hv)!important}.x-tse{font-size:28px;line-height:32px}.x-tside b{font-size:19px;line-height:24px;font-weight:800}.x-tside small{color:var(--mu);font-size:14px;line-height:19px}.x-tside em{font-style:normal;color:var(--ac);font-weight:700;font-size:14px;margin-top:auto;padding-top:6px}@media (max-width:420px){.x-tside{grid-template-columns:1fr}}
+.x-role em{display:block;font-style:normal;color:var(--ac);font-weight:700;font-size:14px;margin-top:6px}.x-lnk{color:var(--ac)!important;font-weight:600}.x-lnk:hover{text-decoration:underline}
 .x-prow{display:flex!important;gap:12px;align-items:center;width:100%;padding:10px 16px!important}.x-prow:hover{background:var(--hv)}.x-prow b,.x-prow small{display:block}.x-prow small{color:var(--mu)}
 .x-pin{width:40px;height:40px;border-radius:50%;background:var(--ch);display:grid;place-items:center;flex:none}
 .x-phero{padding:24px 16px;text-align:center;border-bottom:1px solid var(--ln);display:flex;flex-direction:column;align-items:center;gap:6px}
@@ -1537,6 +1540,8 @@ body:has(.xapp){overscroll-behavior-y:contain}
 .x-pfr{flex-wrap:wrap}
 @media (max-width:360px){.x-cir{width:32px;height:32px}.x-row.r{gap:6px}.x-btn{padding:0 12px!important}.x-grid button{font-size:13px;padding:10px!important}}
 
+@media (min-width:1400px){.x-left{width:300px}.x-main{width:680px}.x-right{width:400px}.x-big{width:250px}}
+@media (min-width:1700px){.x-main{width:740px}.x-right{width:420px}.x-left{width:320px}}
 @media (max-width:1265px){.x-left{width:88px;align-items:center}.x-nav>span:not(.x-ni),.x-acct span:nth-child(2){display:none}.x-big{width:52px;height:52px}.x-big span{display:none}.x-big svg{display:block}.x-acct{width:auto}}
 @media (max-width:1000px){.x-right{display:none}}
 @media (max-width:600px){
