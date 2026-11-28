@@ -62,6 +62,7 @@ function Flag({ e, s = 16 }: { e?: string; s?: number }) {
   return <img className="x-flag" src={`https://flagcdn.com/w80/${code}.png`} alt="" width={Math.round(s * 1.4)} height={s} loading="lazy" style={{ width: Math.round(s * 1.4), height: s }} />;
 }
 const inApp = () => { if (typeof navigator === 'undefined') return ''; const u = navigator.userAgent; return /Instagram/i.test(u) ? 'Instagram' : /FBAN|FBAV|FB_IAB/.test(u) ? 'Facebook' : /LinkedInApp/i.test(u) ? 'LinkedIn' : /musical_ly|TikTok|BytedanceWebview/i.test(u) ? 'TikTok' : /Twitter/i.test(u) ? 'X' : /Snapchat/i.test(u) ? 'Snapchat' : /Line\//.test(u) ? 'LINE' : /WhatsApp/i.test(u) ? 'WhatsApp' : /Telegram/i.test(u) ? 'Telegram' : ''; };
+const XNAV = { d: 0 };
 const ini = (n: string) => n.replace(/[^A-Za-z0-9 ]/g, '').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase() || 'PS';
 const OFFICIAL = new Set(['portservicefinder', 'psfdata', 'requests']);
 const PICS = new Map<string, { a?: string; b?: string }>();
@@ -210,7 +211,7 @@ export function XApp({ items, providers, trending, listed, joined, seo }: { item
       return v ? { v, q: u.get('q') || '' } : { v: 'home' };
     };
     setView(fromUrl());
-    const pop = () => setView(fromUrl());
+    const pop = () => { XNAV.d = Math.max(0, XNAV.d - 1); setView(fromUrl()); };
     window.addEventListener('popstate', pop);
     let last = 0;
     const sc = () => { const y = window.scrollY; setHide(y > 80 && y > last); last = y; };
@@ -323,12 +324,13 @@ export function XApp({ items, providers, trending, listed, joined, seo }: { item
     if (n.v === 'profile') bumpInterest(bySlug.get(n.a || '')?.p[0]);
     if (view.v === 'home') homeY.current = window.scrollY;
     const u = n.v === 'profile' ? `?c=${n.a}` : n.v === 'port' ? `?port=${n.a}` : n.v === 'post' ? `?post=${n.a}` : n.v === 'u' ? `?u=${n.a}` : n.v === 'home' ? '' : `?v=${n.v}${n.q ? '&q=' + encodeURIComponent(n.q) : ''}`;
-    history.pushState(null, '', n.v === 'home' ? '/' : '/x' + u);
+    const base = location.pathname === '/' ? '/' : '/x';
+    history.pushState({ psfx: (XNAV.d += 1) }, '', u ? base + u : base);
     setView(n); setDrawer(false);
     requestAnimationFrame(() => window.scrollTo(0, n.v === 'home' ? homeY.current : 0));
   }, [view.v, bySlug]);
-  const back = () => (history.length > 1 ? history.back() : go({ v: 'home' }));
-  const needLogin = () => { say('Log in or join to do that'); go({ v: 'login' }); };
+  const back = () => (XNAV.d > 0 ? history.back() : go({ v: 'home' }));
+  const needLogin = (what = 'like, repost or comment') => { say(`You’re not a member yet. Join free to ${what}.`); go({ v: 'login' }); };
   const flipLoc = (k: 'l' | 'r' | 'b', id: string) => {
     setLoc((o) => { const m = { ...o[k] }; if (m[id]) delete m[id]; else m[id] = 1; const n = { ...o, [k]: m }; try { localStorage.setItem('psfx_state', JSON.stringify(n)); } catch {} return n; });
   };
@@ -336,21 +338,21 @@ export function XApp({ items, providers, trending, listed, joined, seo }: { item
 
   const bump = (pid: string, k: 'likes' | 'reposts' | 'replies', d: number) => setDb((xs) => xs.map((x) => (x.id === pid ? { ...x, [k]: Math.max(0, x[k] + d) } : x)));
   const like = async (pid: string) => {
-    if (!me) return needLogin();
+    if (!me) return needLogin('like posts');
     const on = !!myL[pid];
     setMyL((m) => { const n = { ...m }; if (on) delete n[pid]; else n[pid] = 1; return n; }); bump(pid, 'likes', on ? -1 : 1);
     const r = on ? await supabaseBrowser.from('x_likes').delete().eq('post_id', pid).eq('user_id', me.user_id) : await supabaseBrowser.from('x_likes').insert({ post_id: pid, user_id: me.user_id });
     if (r.error) { bump(pid, 'likes', on ? 1 : -1); setMyL((m) => { const n = { ...m }; if (on) n[pid] = 1; else delete n[pid]; return n; }); }
   };
   const repost = async (pid: string) => {
-    if (!me) return needLogin();
+    if (!me) return needLogin('repost');
     const on = !!myR[pid];
     setMyR((m) => { const n = { ...m }; if (on) delete n[pid]; else n[pid] = 1; return n; }); bump(pid, 'reposts', on ? -1 : 1);
     const r = on ? await supabaseBrowser.from('x_reposts').delete().eq('post_id', pid).eq('user_id', me.user_id) : await supabaseBrowser.from('x_reposts').insert({ post_id: pid, user_id: me.user_id });
     if (r.error) { bump(pid, 'reposts', on ? 1 : -1); setMyR((m) => { const n = { ...m }; if (on) n[pid] = 1; else delete n[pid]; return n; }); }
   };
   const follow = async (p: XProvider) => {
-    if (!me) return needLogin();
+    if (!me) return needLogin('follow companies');
     if (me.provider_id === p.id) return say('This is your company');
     const on = !!fol[p.id];
     setFol((m) => { const n = { ...m }; if (on) delete n[p.id]; else n[p.id] = 1; return n; });
@@ -359,7 +361,7 @@ export function XApp({ items, providers, trending, listed, joined, seo }: { item
   };
 
   const takeReq = async (pid: string) => {
-    if (!me) return needLogin();
+    if (!me) return needLogin('send quotes');
     const { error } = await supabaseBrowser.rpc('x_take_request', { p_post: pid });
     if (error) return say(plain(error));
     say('Added to your requests. Opening your dashboard…');
@@ -397,7 +399,7 @@ export function XApp({ items, providers, trending, listed, joined, seo }: { item
   );
   const replyTo = async (i: FeedItem) => {
     if (i.pid) return go({ v: 'post', a: i.pid });
-    if (!me) return needLogin();
+    if (!me) return needLogin('comment');
     const { data, error } = await supabaseBrowser.rpc('x_static_post', { p_key: i.id, p_body: i.text, p_at: i.at });
     if (error || !data) return say(error ? plain(error) : 'Could not open comments');
     go({ v: 'post', a: String(data) }); loadFeed();
@@ -426,11 +428,11 @@ export function XApp({ items, providers, trending, listed, joined, seo }: { item
           {i.sub && <div className={'x-cd' + (i.kind === 'guide' ? ' g' : '')}>{i.kind === 'guide' && <small>portservicefinder.com</small>}<span>{i.sub}</span></div>}
           <div className="x-ac" onClick={(e) => e.stopPropagation()}>
             <button aria-label="Reply" onClick={() => replyTo(i)}><Ico d="reply" s={18.5} /><em>{nC || ''}</em></button>
-            <button aria-label="Repost" className={rp ? 'rp' : ''} onClick={() => (db1 ? repost(i.pid!) : me ? flipLoc('r', i.id) : needLogin())}><Ico d="repost" s={18.5} /><em>{nR || ''}</em></button>
-            <button aria-label="Like" className={lk ? 'lk' : ''} onClick={() => (db1 ? like(i.pid!) : me ? flipLoc('l', i.id) : needLogin())}><Ico d="heart" s={18.5} fill={lk} /><em>{nL || ''}</em></button>
+            <button aria-label="Repost" className={rp ? 'rp' : ''} onClick={() => (db1 ? repost(i.pid!) : me ? flipLoc('r', i.id) : needLogin('repost'))}><Ico d="repost" s={18.5} /><em>{nR || ''}</em></button>
+            <button aria-label="Like" className={lk ? 'lk' : ''} onClick={() => (db1 ? like(i.pid!) : me ? flipLoc('l', i.id) : needLogin('like posts'))}><Ico d="heart" s={18.5} fill={lk} /><em>{nL || ''}</em></button>
             <span className="x-ac2">
               
-              <button aria-label="Bookmark" className={loc.b[i.id] ? 'bm' : ''} onClick={() => { if (!me) return needLogin(); flipLoc('b', i.id); if (!loc.b[i.id]) say('Saved to your Bookmarks'); }}><Ico d="bookmark" s={18.5} fill={!!loc.b[i.id]} /></button>
+              <button aria-label="Bookmark" className={loc.b[i.id] ? 'bm' : ''} onClick={() => { if (!me) return needLogin('save posts'); flipLoc('b', i.id); if (!loc.b[i.id]) say('Saved to your Bookmarks'); }}><Ico d="bookmark" s={18.5} fill={!!loc.b[i.id]} /></button>
               <button aria-label="Share" onClick={() => { const u = location.origin + (i.pid ? '/x?post=' + i.pid : i.href.startsWith('/') ? i.href : '/providers/' + i.href); try { if (navigator.share) navigator.share({ url: u }); else { navigator.clipboard.writeText(u); say('Copied to clipboard'); } } catch {} }}><Ico d="share" s={18.5} /></button>
             </span>
           </div>
@@ -793,7 +795,7 @@ function Compose({ me, onClose, onPosted, inline, onNeedLogin }: { me: Me | null
 
 /* ---------- thread ---------- */
 type DbComment = { id: string; body: string; created_at: string; user_id: string; x_profiles: { name: string; kind: string; provider_id: string | null } | null };
-function Thread({ pid, me, toItem, Post, Head, needLogin, onReply }: { pid: string; me: Me | null; toItem: (d: DbPost) => FeedItem; Post: (x: { i: FeedItem; big?: boolean }) => React.ReactNode; Head: (x: { title?: string; sub?: string; tabs?: React.ReactNode }) => React.ReactNode; needLogin: () => void; onReply: (pid: string) => void }) {
+function Thread({ pid, me, toItem, Post, Head, needLogin, onReply }: { pid: string; me: Me | null; toItem: (d: DbPost) => FeedItem; Post: (x: { i: FeedItem; big?: boolean }) => React.ReactNode; Head: (x: { title?: string; sub?: string; tabs?: React.ReactNode }) => React.ReactNode; needLogin: (w?: string) => void; onReply: (pid: string) => void }) {
   const [post, setPost] = useState<DbPost | null | undefined>(undefined);
   const [cs, setCs] = useState<DbComment[]>([]);
   const [text, setText] = useState(''); const [busy, setBusy] = useState(false); const [err, setErr] = useState('');
@@ -816,7 +818,7 @@ function Thread({ pid, me, toItem, Post, Head, needLogin, onReply }: { pid: stri
     <Post i={toItem(post)} big />
     <div className="x-reply">
       {me ? <Av name={me.name} handle={me.name} size={36} /> : <span className="x-av" style={{ width: 36, height: 36, background: '#536471' }}><Ico d="user" s={18} /></span>}
-      <input value={text} maxLength={100} onFocus={() => !me && needLogin()} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && send()} placeholder="Post your reply" />
+      <input value={text} maxLength={100} onFocus={() => !me && needLogin('comment')} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && send()} placeholder="Post your reply" />
       <span className="x-mu sm">{100 - text.length}</span>
       <button className="x-btn ac sm" disabled={!text.trim() || busy} onClick={send}>Reply</button>
     </div>
@@ -1077,7 +1079,7 @@ function Profile({ p, statics, toItem, Post, following, onFollow, go, mine }: { 
   const ports = p.p.map((s) => portBySlug(s)).filter(Boolean) as PortRef[];
   const wa = p.wa.replace(/[^0-9]/g, '');
   const web = p.w ? (p.w.startsWith('http') ? p.w : 'https://' + p.w) : '';
-  const back = () => (history.length > 1 ? history.back() : go({ v: 'home' }));
+  const back = () => (XNAV.d > 0 ? history.back() : go({ v: 'home' }));
   const share = () => { const u = location.origin + '/providers/' + p.s; try { if (navigator.share) navigator.share({ url: u, title: p.n }); else navigator.clipboard.writeText(u); } catch {} };
   return (<>
     <ProfileTop title={p.n} sub={`${posts.length} posts`} onBack={back} />
@@ -1151,7 +1153,7 @@ function UserView({ handle, me, go, byId }: { handle: string; me: Me | null; Hea
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [handle]);
-  const back = () => (history.length > 1 ? history.back() : go({ v: 'home' }));
+  const back = () => (XNAV.d > 0 ? history.back() : go({ v: 'home' }));
   if (u === undefined) return <><ProfileTop title="Profile" sub="" onBack={back} /><div style={{ height: 60 }} /><div className="x-load" /></>;
   if (!u) return <><ProfileTop title="Profile" sub="" onBack={back} /><div style={{ height: 60 }} /><div className="x-empty"><h2>This account doesn’t exist</h2><p>Try searching for another.</p></div></>;
   const mine = me?.user_id === u.user_id;
