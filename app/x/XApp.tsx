@@ -88,6 +88,15 @@ function parseQuery(q: string) {
   return { ports, svc: svc?.key };
 }
 
+/* ---------- interests (on this device only) ---------- */
+function bumpInterest(slug?: string) {
+  if (!slug) return;
+  try { const m = JSON.parse(localStorage.getItem('psfx_int') || '{}'); m[slug] = (m[slug] || 0) + 1; localStorage.setItem('psfx_int', JSON.stringify(m)); } catch {}
+}
+function topInterest(): string | null {
+  try { const m = JSON.parse(localStorage.getItem('psfx_int') || '{}') as Record<string, number>; const best = Object.entries(m).sort((a, b) => b[1] - a[1])[0]; return best && best[1] >= 2 ? best[0] : null; } catch { return null; }
+}
+
 /* ---------- app ---------- */
 type Me = { user_id: string; kind: 'operator' | 'provider'; name: string; provider_id: string | null; gold: boolean; handle: string | null; handle_changed_at: string | null; bio: string | null; country: string | null; created_at: string };
 type DbPost = { id: string; body: string; image_url: string | null; likes: number; replies: number; reposts: number; created_at: string; user_id: string | null; kind?: string; req_port?: string | null; req_country?: string | null; req_service?: string | null; req_vessel?: string | null; req_eta?: string | null; req_urgent?: boolean; x_profiles: { name: string; kind: string; provider_id: string | null; gold: boolean } | null };
@@ -163,12 +172,14 @@ export function XApp({ items, providers, trending, listed, joined }: { items: Fe
   }, [loadFeed, ensure]);
 
   const go = useCallback((n: View) => {
+    if (n.v === 'port') bumpInterest(n.a);
+    if (n.v === 'profile') bumpInterest(bySlug.get(n.a || '')?.p[0]);
     if (view.v === 'home') homeY.current = window.scrollY;
     const u = n.v === 'profile' ? `?c=${n.a}` : n.v === 'port' ? `?port=${n.a}` : n.v === 'post' ? `?post=${n.a}` : n.v === 'u' ? `?u=${n.a}` : n.v === 'home' ? '' : `?v=${n.v}${n.q ? '&q=' + encodeURIComponent(n.q) : ''}`;
     history.pushState(null, '', '/x' + u);
     setView(n); setDrawer(false);
     requestAnimationFrame(() => window.scrollTo(0, n.v === 'home' ? homeY.current : 0));
-  }, [view.v]);
+  }, [view.v, bySlug]);
   const back = () => (history.length > 1 ? history.back() : go({ v: 'home' }));
   const needLogin = () => { say('Log in or join to do that'); go({ v: 'login' }); };
   const flipLoc = (k: 'l' | 'r' | 'b', id: string) => {
@@ -208,6 +219,7 @@ export function XApp({ items, providers, trending, listed, joined }: { items: Fe
     setTimeout(() => { location.href = '/for-providers/dashboard'; }, 900);
   };
   const toItem = useCallback((d: DbPost): FeedItem => {
+    if (d.kind === 'official') return { id: 'p-' + d.id, pid: d.id, kind: 'post', at: d.created_at, author: 'PortServiceFinder', handle: 'portservicefinder', badge: true, text: d.body, likes: d.likes, replies: d.replies, reposts: d.reposts, href: '' };
     if (d.kind === 'request') {
       const ref = ALL_PORTS.find((x) => x.name === d.req_port && x.country === d.req_country);
       const svcL = d.req_service ? svcLabel(d.req_service) : 'Any service';
@@ -216,12 +228,22 @@ export function XApp({ items, providers, trending, listed, joined }: { items: Fe
     const pr = d.x_profiles; const comp = pr?.provider_id ? byId.get(pr.provider_id) : undefined;
     return { id: 'p-' + d.id, pid: d.id, kind: 'post', at: d.created_at, author: pr?.name || 'Member', handle: comp?.s || (pr?.kind === 'operator' ? 'operator' : 'member'), badge: !!pr?.gold, text: d.body, img: d.image_url || undefined, likes: d.likes, replies: d.replies, reposts: d.reposts, href: comp ? comp.s : '', op: !comp };
   }, [byId]);
+  const [sugg, setSugg] = useState<{ port: PortRef; list: XProvider[] } | null>(null);
+  useEffect(() => {
+    if (view.v !== 'home') return;
+    const slug = topInterest(); const port = slug ? portBySlug(slug) : null;
+    if (!port) { setSugg(null); return; }
+    const list = providers.filter((p) => p.p.includes(port.slug) && !fol[p.id]).sort((a, b) => Number(b.cl) - Number(a.cl)).slice(0, 3);
+    setSugg(list.length ? { port, list } : null);
+  }, [view.v, providers, fol]);
   const feed = useMemo(() => [...db.map(toItem), ...items].sort((a, b) => b.at.localeCompare(a.at)), [db, items, toItem]);
 
   /* ---------- pieces ---------- */
   const Rich = ({ text }: { text: string }) => (
-    <>{text.split(/(#[A-Za-z0-9_]+)/g).map((part, i) => part.startsWith('#')
+    <>{text.split(/([#@][A-Za-z0-9_]+)/g).map((part, i) => part.startsWith('#')
       ? <button key={i} className="x-ht" onClick={(e) => { e.stopPropagation(); go({ v: 'search', q: part.slice(1) }); }}>{part}</button>
+      : part.startsWith('@') && part.length > 3
+      ? <button key={i} className="x-ht" onClick={(e) => { e.stopPropagation(); const sl = part.slice(1); if (bySlug.has(sl)) go({ v: 'profile', a: sl }); else go({ v: 'u', a: sl }); }}>{part}</button>
       : <Fragment key={i}>{part}</Fragment>)}</>
   );
   const openItem = (i: FeedItem) => { if (i.pid) go({ v: 'post', a: i.pid }); else if (i.href.startsWith('/')) location.href = i.href; else if (i.href) go({ v: 'profile', a: i.href }); };
@@ -298,13 +320,22 @@ export function XApp({ items, providers, trending, listed, joined }: { items: Fe
     body = (<>
       <Head tabs={<Tabs list={[['for', 'For you'], ['find', 'Find a service']]} on={tab} set={(t) => { setTab(t); window.scrollTo(0, 0); }} />} />
       {tab === 'find' ? <FindView providers={providers} trending={trending} go={go} Cell={Cell} /> : (<>
-        <div className="x-stats"><span><b>{listed.toLocaleString('en-US')}</b> companies</span><span><b className="g">+{joined}</b> joined in 30 days</span><span><b>{ALL_PORTS.length.toLocaleString('en-US')}</b> ports</span></div>
+        <div className="x-stats"><span><b>{listed.toLocaleString('en-US')}</b> companies</span><span><b className="g">+{joined}</b> joined in 30 days</span></div>
         <div className="x-ask" onClick={() => go({ v: 'find' })}>
           <span className="x-av off" style={{ width: 40, height: 40 }}><Ico d="search" s={20} /></span>
           <div><b>Find an agent, chandler or service</b><small>Pick a country, a port and what you need</small></div>
           <span className="x-go"><Ico d="chev" s={18} /></span>
         </div>
-        {feed.map((i) => <Post key={i.id} i={i} />)}
+        {feed.map((i, n) => (<Fragment key={i.id}>
+          <Post i={i} />
+          {n === 2 && sugg && (
+            <section className="x-sugg">
+              <h3>Suggested for you</h3><p className="x-mu">Because you looked at <button className="x-ht" onClick={() => go({ v: 'port', a: sugg.port.slug })}>#{sugg.port.name.replace(/[^A-Za-z0-9]/g, '')}</button></p>
+              {sugg.list.map((p) => <Cell key={p.s} p={p} />)}
+              <button className="x-hint" onClick={() => go({ v: 'port', a: sugg.port.slug })}>Show all in {sugg.port.name} →</button>
+            </section>
+          )}
+        </Fragment>))}
         <div className="x-endpad" />
       </>)}
     </>);
@@ -362,8 +393,8 @@ export function XApp({ items, providers, trending, listed, joined }: { items: Fe
   return (
     <div className="xapp">
       <aside className="x-left">
-        <button className="x-logo" onClick={() => go({ v: 'home' })} aria-label="Home"><LogoMark size={32} /></button>
-        {NAV.map(([v, d, l]) => <button key={v} className={'x-nav' + (view.v === v ? ' on' : '')} onClick={() => go({ v })}><span className="x-ni"><Ico d={d} s={26} w={view.v === v ? 2.4 : 1.8} />{v === 'notifs' && unread > 0 && <i className="x-dot">{unread > 9 ? '9+' : unread}</i>}</span><span>{l}</span></button>)}
+        <button className="x-logo" onClick={() => { setTab('for'); go({ v: 'home' }); }} aria-label="Home"><LogoMark size={32} /></button>
+        {NAV.map(([v, d, l]) => <button key={v} className={'x-nav' + (view.v === v ? ' on' : '')} onClick={() => { if (v === 'home') setTab('for'); go({ v }); }}><span className="x-ni"><Ico d={d} s={26} w={view.v === v ? 2.4 : 1.8} />{v === 'notifs' && unread > 0 && <i className="x-dot">{unread > 9 ? '9+' : unread}</i>}</span><span>{l}</span></button>)}
         <button className="x-nav" onClick={toggleTheme}><Ico d="bulb" s={26} /><span>{theme === 'dark' ? 'Light mode' : 'Dark mode'}</span></button>
         <button className="x-big" onClick={primary}><span>{isCo ? 'Post' : 'Get quotes'}</span><Ico d="plus" s={24} w={2.4} /></button>
         {me ? (
@@ -399,7 +430,7 @@ export function XApp({ items, providers, trending, listed, joined }: { items: Fe
       {!['request', 'compose', 'login'].includes(view.v) && (
         <nav className={'x-bot' + (hide ? ' hid' : '')} aria-label="Main">
           {([['home', 'home', 'Home'], ['search', 'search', 'Search'], ['find', 'anchor', 'Find a service'], ['notifs', 'bell', 'Notifications'], ['chat', 'chat', 'Chat']] as [View['v'], string, string][]).map(([v, d, l]) => (
-            <button key={v} className={view.v === v ? 'on' : ''} onClick={() => (v === 'home' && view.v === 'home' ? window.scrollTo({ top: 0, behavior: 'smooth' }) : go({ v }))} aria-label={l}>
+            <button key={v} className={view.v === v ? 'on' : ''} onClick={() => { if (v === 'home') setTab('for'); if (v === 'home' && view.v === 'home') window.scrollTo({ top: 0, behavior: 'smooth' }); else go({ v }); }} aria-label={l}>
               <span className="x-ni"><Ico d={d} s={26} w={view.v === v ? 2.5 : 2} fill={view.v === v && (v === 'home' || v === 'notifs' || v === 'chat')} />{v === 'notifs' && unread > 0 && <i className="x-dot">{unread > 9 ? '9+' : unread}</i>}</span>
             </button>
           ))}
@@ -600,7 +631,7 @@ function Notifs({ me, Head, go, onRead }: { me: Me | null; Head: (x: { title?: s
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [me?.user_id]);
-  const TXT: Record<string, [string, string, string]> = { like: ['heart', '#f91880', 'liked your post'], repost: ['repost', '#00ba7c', 'reposted your post'], reply: ['reply', '#1d9bf0', 'replied to your post'], follow: ['user', '#d6a838', 'followed your company'] };
+  const TXT: Record<string, [string, string, string]> = { like: ['heart', '#f91880', 'liked your post'], repost: ['repost', '#00ba7c', 'reposted your post'], reply: ['reply', '#1d9bf0', 'replied to your post'], follow: ['user', '#d6a838', 'followed your company'], mention: ['chat', '#1d9bf0', 'mentioned you'] };
   return (<>
     <Head title="Notifications" />
     {!me ? <div className="x-empty"><h2>Nothing to see here — yet</h2><p>Log in to see likes, replies and new followers.</p><button className="x-btn" onClick={() => go({ v: 'login' })}>Log in or join</button></div>
@@ -708,7 +739,7 @@ function FindView({ providers, go, Cell }: { providers: XProvider[]; trending?: 
         <div className="x-list">{MARINE_SERVICES.map((m) => <button key={m.key} className={svc === m.key ? 'on' : ''} onClick={() => { setSvc(m.key); setOpen(''); }}><span>{EMO[m.key] || '🔧'} {m.label}</span>{svc === m.key && <small>✓</small>}</button>)}</div>
       </>)}
     </div>)}
-    <div style={{ padding: '14px 16px 4px' }}><button className="x-btn ac full" style={{ marginTop: 0 }} disabled={!ready} onClick={() => { setDone(true); setOpen(''); }}><Ico d="search" s={18} w={2.4} />&nbsp; Search</button></div>
+    <div style={{ padding: '14px 16px 4px' }}><button className="x-btn ac full" style={{ marginTop: 0 }} disabled={!ready} onClick={() => { setDone(true); setOpen(''); bumpInterest(port || undefined); }}><Ico d="search" s={18} w={2.4} />&nbsp; Search</button></div>
     {done && ready && (<>
       <div className="x-reqbar"><span>{results.length} {results.length === 1 ? 'company' : 'companies'} · {catLabel} · {portRef ? portRef.name : country}</span>
         {results.length > 0 && <button className="x-btn sm" onClick={() => go({ v: 'request', q: `${key || ''}|${port}|${country}` })}>Get quotes</button>}</div>
@@ -873,9 +904,9 @@ function Profile({ p, statics, toItem, Post, following, onFollow, go, mine }: { 
     {contact && (
       <div className="x-sheet" onClick={() => setContact(false)}>
         <div onClick={(e) => e.stopPropagation()}>
-          <b>Contact {p.n}</b>
-          {wa && <a href={`https://wa.me/${wa}`} target="_blank" rel="noopener"><Ico d="chat" s={22} />WhatsApp</a>}
-          {p.em && <a href={`mailto:${p.em}`}><Ico d="mail" s={22} />Email</a>}
+          <b>Contact {p.n}</b><small className="x-mu" style={{ marginTop: -6, marginBottom: 6 }}>Your message will say you found them on PortServiceFinder.</small>
+          {wa && <a href={`https://wa.me/${wa}?text=${encodeURIComponent(`Hello, I found ${p.n} on PortServiceFinder and would like a quote.`)}`} target="_blank" rel="noopener"><Ico d="chat" s={22} />WhatsApp</a>}
+          {p.em && <a href={`mailto:${p.em}?subject=${encodeURIComponent('Inquiry via PortServiceFinder')}&body=${encodeURIComponent(`Hello ${p.n},\n\nI found your company on PortServiceFinder and would like a quote for:\n\nVessel:\nPort and ETA:\nService needed:\n\nThank you.`)}`}><Ico d="mail" s={22} />Email</a>}
           {p.ph && <a href={`tel:${p.ph.replace(/\s/g, '')}`}><Ico d="phone" s={22} />Call</a>}
           <button className="x-btn ol full" onClick={() => setContact(false)}>Cancel</button>
         </div>
@@ -1157,7 +1188,8 @@ html[data-psfx=dark] .xapp{--bg:#000;--fg:#e7e9ea;--mu:#71767b;--ln:#2f3336;--hv
 .x-empty h2{font-size:31px;line-height:36px;font-weight:800}.x-empty p{color:var(--mu)}.x-empty .x-btn{height:52px;padding:0 32px!important;font-size:17px;margin-top:16px}
 .x-endpad{height:120px}
 .x-go{margin-left:auto;color:var(--mu)}
-.x-stats{display:flex;flex-wrap:wrap;gap:4px 16px;padding:10px 16px;border-bottom:1px solid var(--ln);color:var(--mu);font-size:14px}.x-stats b{color:var(--fg)}.x-stats b.g{color:#00ba7c}
+.x-sugg{border-bottom:1px solid var(--ln);padding:12px 0 4px}.x-sugg h3{font-size:20px;font-weight:800;padding:0 16px}.x-sugg>p{padding:2px 16px 4px}
+.x-stats{display:grid;grid-template-columns:1fr 1fr;text-align:center;gap:4px;padding:10px 8px;border-bottom:1px solid var(--ln);color:var(--mu);font-size:14px}.x-stats b{color:var(--fg)}.x-stats b.g{color:#00ba7c}
 .x-find{padding-bottom:8px}
 .x-fhd{padding:16px 16px 8px}.x-fhd h2{font-size:23px;line-height:28px;font-weight:800}.x-fhd p{color:var(--mu);margin-top:4px}
 .x-step{display:flex!important;align-items:center;gap:12px;width:calc(100% - 32px);margin:8px 16px 0;padding:12px 14px!important;border:1px solid var(--ln)!important;border-radius:16px;color:var(--fg)}
