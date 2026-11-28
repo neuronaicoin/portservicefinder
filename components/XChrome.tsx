@@ -3,6 +3,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { LogoMark } from '@/components/Logo';
 import { applyLang } from '@/lib/gt';
+import { haptic } from '@/lib/haptic';
 
 /*
   X-style frame around every existing page (default for everyone; psfx_on=0 = classic site chosen in Settings,
@@ -65,6 +66,12 @@ export function XChrome() {
   }, [path, router]);
 
   useEffect(() => {
+    const f = (e: Event) => { const t = e.target as HTMLElement; if (document.documentElement.dataset.psfxon && t.closest('a, button')) haptic(); };
+    document.addEventListener('click', f, true);
+    return () => document.removeEventListener('click', f, true);
+  }, []);
+
+  useEffect(() => {
     if (!on) return;
     let last = window.scrollY;
     const onScroll = () => { const y = window.scrollY; setHide((h) => (y > 80 && y > last + 2 ? true : y < last - 2 ? false : h)); last = y; };
@@ -108,6 +115,7 @@ html[data-psfxon] .psf-header,html[data-psfxon] .bn,html[data-psfxon] .bn-space,
 .xc-logo{display:flex}
 .xc-bot{bottom:0;height:calc(53px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);display:flex;justify-content:space-around;align-items:center;border-top:1px solid var(--xln)}
 .xc-bot.hid{transform:translateY(100%)}
+@media (display-mode: standalone){.xc-bot{height:calc(64px + max(env(safe-area-inset-bottom),22px));padding-bottom:max(env(safe-area-inset-bottom),22px)}html[data-psfxon] body{padding-bottom:calc(80px + max(env(safe-area-inset-bottom),22px))}}
 .xc-bot a{flex:1;display:grid;place-items:center;height:53px;color:var(--xfg)}
 .xc-left{display:none}
 html[data-psfxon] .vh-strip>div{padding:8px 16px!important}

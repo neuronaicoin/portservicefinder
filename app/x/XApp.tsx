@@ -2,6 +2,7 @@
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { LogoMark } from '@/components/Logo';
+import { haptic } from '@/lib/haptic';
 import { ALL_PORTS, FLAG, MARINE_SERVICES, PORT_DATA, portBySlug, type PortRef } from '@/lib/ports';
 import { submitRfq } from '@/lib/rfq';
 import { supabaseBrowser } from '@/lib/supabase-browser';
@@ -218,7 +219,7 @@ export function XApp({ items, providers, trending, listed, joined }: { items: Fe
 
   // light haptic tick on taps (Android; iPhone browsers do not allow web vibration)
   useEffect(() => {
-    const f = (e: Event) => { const t = e.target as HTMLElement; if (t.closest('.xapp button, .xapp a') && 'vibrate' in navigator) { try { navigator.vibrate(8); } catch {} } };
+    const f = (e: Event) => { const t = e.target as HTMLElement; if (t.closest('.xapp button, .xapp a, .xapp label, .xapp [role=button], .x-cell, .x-ask')) haptic(); };
     document.addEventListener('click', f, true);
     return () => document.removeEventListener('click', f, true);
   }, []);
@@ -231,7 +232,7 @@ export function XApp({ items, providers, trending, listed, joined }: { items: Fe
     const en = async () => {
       if (y0 >= 0 && d * 0.5 >= 60) {
         setRefreshing(true); setPull(56);
-        try { if ('vibrate' in navigator) navigator.vibrate(12); } catch {}
+        haptic(12);
         await Promise.all([loadFeed(), me ? loadMine(me.user_id) : Promise.resolve()]);
         router.refresh();
         setTimeout(() => { setRefreshing(false); setPull(0); }, 400);
@@ -1603,6 +1604,7 @@ body:has(.xapp){overscroll-behavior-y:contain}
   .x-fab{display:grid!important;place-items:center;position:fixed;right:16px;bottom:calc(70px + env(safe-area-inset-bottom));width:56px;height:56px;border-radius:50%;background:var(--acb)!important;color:#0d1b4a!important;box-shadow:var(--sh);z-index:40;transition:opacity .2s}
   .x-fab.dim{opacity:.6}
   .x-bot.hid{transform:translateY(100%)}
+  @media (display-mode: standalone){.x-bot{height:calc(64px + max(env(safe-area-inset-bottom),22px))!important;padding-bottom:max(env(safe-area-inset-bottom),22px)!important}.x-fab{bottom:calc(84px + max(env(safe-area-inset-bottom),22px))!important}.x-endpad{height:150px}}
   .x-bot{display:flex!important;justify-content:space-around;position:fixed;left:0;right:0;bottom:0;height:calc(53px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);background:var(--bg);border-top:1px solid var(--ln);z-index:40;transition:transform .2s ease}
   .x-bot button{flex:1;display:grid!important;place-items:center;color:var(--fg)!important}
   .x-empty h2{font-size:26px;line-height:32px}
