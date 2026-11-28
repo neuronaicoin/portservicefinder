@@ -135,6 +135,13 @@ export function XApp({ items, providers, trending, listed, joined }: { items: Fe
   const [seenAt, setSeenAt] = useState('');
   const [, setPicsVer] = useState(0);
   const homeY = useRef(0);
+  const rightRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const el = rightRef.current; if (!el) return;
+    const f = () => el.style.setProperty('--rt', Math.min(0, window.innerHeight - el.offsetHeight - 8) + 'px');
+    f(); const ro = new ResizeObserver(f); ro.observe(el); window.addEventListener('resize', f);
+    return () => { ro.disconnect(); window.removeEventListener('resize', f); };
+  }, []);
   const bip = useRef<BIP | null>(null);
   const [sheet, setSheet] = useState<'' | 'ios' | 'other' | 'iospush'>('');
   const [pushOn, setPushOn] = useState(false);
@@ -496,8 +503,12 @@ export function XApp({ items, providers, trending, listed, joined }: { items: Fe
       {reqs.length ? reqs.map((i) => <Post key={i.id} i={i} />) : <Empty t="No requests yet" s="Quote requests from operators will show up here." />}
       <div className="x-endpad" /></>);
   } else if (view.v === 'tools') {
-    body = (<><Head title="Voyage tools" sub="Free calculators and checklists" />
-      {TOOLS.map(([g, rows]) => (<section key={g}><h2 className="x-h2">{g}</h2>{rows.map(([href, e, t, d]) => <a key={href} className="x-prow" href={href.startsWith('/') ? href : `/voyage/${href}`}><span className="x-pin">{e}</span><span><b>{t}</b><small>{d}</small></span></a>)}</section>))}
+    const side = TSIDES.find((x) => x[0] === view.a);
+    const row = ([href, e, t, d]: [string, string, string, string]) => <a key={href} className="x-prow" href={href.startsWith('/') ? href : `/voyage/${href}`}><span className="x-pin">{e}</span><span><b>{t}</b><small>{d}</small></span></a>;
+    body = side ? (<><Head title={side[2]} sub={side[3]} />
+      {TOOLS.filter(([g]) => side[5].includes(g)).map(([g, rows]) => (<section key={g}><h2 className="x-h2">{g}</h2>{rows.map(row)}</section>))}
+      <div className="x-endpad" /></>) : (<><Head title="Voyage tools" sub="Free calculators and checklists" />
+      <div className="x-tside">{TSIDES.map(([k, e, t, d, n]) => <button key={k} onClick={() => go({ v: 'tools', a: k })}><span className="x-tse">{e}</span><b>{t}</b><small>{d}</small><em>{n} tools →</em></button>)}</div>
       <div className="x-endpad" /></>);
   } else if (view.v === 'request') {
     body = <RequestView initial={view.q || ''} onClose={back} onPublished={loadFeed} />;
@@ -535,7 +546,7 @@ export function XApp({ items, providers, trending, listed, joined }: { items: Fe
 
       <main className="x-main">{pull > 0 && <div className={'x-ptr' + (refreshing ? ' go' : '')} style={{ height: pull }}><i style={{ transform: refreshing ? undefined : `rotate(${pull * 4}deg)` }} /></div>}{body}</main>
 
-      <aside className="x-right">
+      <aside className="x-right" ref={rightRef}>
         <div className="x-sbox" onClick={() => go({ v: 'search' })}><Ico d="search" s={18} /><span>Search ports, companies, services</span></div>
         <section className="x-panel">
           <h3>Need something in port?</h3>
@@ -796,6 +807,10 @@ function Notifs({ me, Head, go, onRead }: { me: Me | null; Head: (x: { title?: s
 }
 
 /* ---------- voyage tools ---------- */
+const TSIDES: [string, string, string, string, number, string[]][] = [
+  ['shore', '🏢', 'Shore office', 'Operators, owners and charterers: voyage, charter and port call costs', 17, ['Voyage & commercial', 'Port call']],
+  ['ship', '⚓', 'Ship side', 'Masters, officers and crew: on board, safety and compliance', 9, ['On board']],
+];
 const TOOLS: [string, [string, string, string, string][]][] = [
   ['Voyage & commercial', [
     ['distance', '🧭', 'Sea distance', 'Port to port distance and days at sea'],
@@ -1412,6 +1427,7 @@ html[data-psfx=dark] .xapp{--bg:#000;--fg:#e7e9ea;--mu:#71767b;--ln:#2f3336;--hv
 .x-sin button{width:22px;height:22px;border-radius:50%;background:var(--acb)!important;color:#0d1b4a!important;display:grid!important;place-items:center}
 .x-intent{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 16px 4px}.x-intent span{background:var(--ch);border-radius:99px;padding:4px 12px;font-weight:600;font-size:14px}.x-intent b{margin-left:auto;color:var(--mu);font-weight:500;font-size:14px}
 .x-reqbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:8px 16px;padding:12px;border-radius:16px;background:var(--sf);font-weight:600;font-size:14px}
+.x-tside{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:16px}.x-tside button{display:flex!important;flex-direction:column;gap:6px;border:1px solid var(--ln)!important;border-radius:16px;padding:18px 16px!important;text-align:left}.x-tside button:hover{background:var(--hv)!important}.x-tse{font-size:28px;line-height:32px}.x-tside b{font-size:19px;line-height:24px;font-weight:800}.x-tside small{color:var(--mu);font-size:14px;line-height:19px}.x-tside em{font-style:normal;color:var(--ac);font-weight:700;font-size:14px;margin-top:auto;padding-top:6px}@media (max-width:420px){.x-tside{grid-template-columns:1fr}}
 .x-prow{display:flex!important;gap:12px;align-items:center;width:100%;padding:10px 16px!important}.x-prow:hover{background:var(--hv)}.x-prow b,.x-prow small{display:block}.x-prow small{color:var(--mu)}
 .x-pin{width:40px;height:40px;border-radius:50%;background:var(--ch);display:grid;place-items:center;flex:none}
 .x-phero{padding:24px 16px;text-align:center;border-bottom:1px solid var(--ln);display:flex;flex-direction:column;align-items:center;gap:6px}
@@ -1430,7 +1446,7 @@ html[data-psfx=dark] .xapp{--bg:#000;--fg:#e7e9ea;--mu:#71767b;--ln:#2f3336;--hv
 .x-tags>*{border:1px solid var(--ln)!important;border-radius:99px;padding:6px 12px!important;font-size:14px;font-weight:600}
 .x-tags button.on{background:var(--fg)!important;color:var(--bg)!important;border-color:var(--fg)!important}
 .x-sbox{display:flex;align-items:center;gap:12px;height:44px;border-radius:99px;background:var(--ch);padding:0 16px;color:var(--mu);cursor:text;margin:4px 0 4px}
-.x-right{position:sticky;top:0;height:100vh;width:350px;padding:0 0 0 30px;display:flex;flex-direction:column;gap:16px;overflow-y:auto;scrollbar-width:none}
+.x-right{position:sticky;top:var(--rt,0px);align-self:flex-start;width:350px;padding:4px 0 0 30px;display:flex;flex-direction:column;gap:16px}.x-right>*{flex:none}.x-right>.x-sbox{margin:0}
 .x-panel{border:1px solid var(--ln);border-radius:16px;padding:12px 0;overflow:hidden}.x-panel h3{font-size:20px;line-height:24px;font-weight:800;padding:0 16px 12px}
 .x-foot{display:flex;flex-wrap:wrap;gap:4px 12px;color:var(--mu);font-size:13px;padding:0 16px 20px}.x-foot a:hover{text-decoration:underline}
 .x-fab,.x-bot{display:none!important}

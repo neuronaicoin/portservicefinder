@@ -98,7 +98,7 @@ const CSS = `
 html[data-psfxon]{--xbg:#fff;--xfg:#0f1419;--xmu:#536471;--xln:#eff3f4}
 html[data-psfxon][data-psfx=dark]{--xbg:#000;--xfg:#e7e9ea;--xmu:#71767b;--xln:#2f3336}
 html[data-psfxon]:root,html[data-psfxon]:root[data-theme]{--bg:var(--xbg);--bg2:var(--xbg);--card:var(--xbg);--ink:var(--xfg);--ink2:var(--xfg);--ink3:var(--xmu);--line:var(--xln);--acc:var(--xfg);--acc-h:var(--xfg);--on-acc:var(--xbg);--shadow:none;--font-ui:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--font-display:var(--font-ui)}
-html[data-psfxon] body{background:var(--xbg)!important;color:var(--xfg);font-family:var(--font-ui)!important;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+html[data-psfxon] body{background:var(--xbg)!important;color:var(--xfg);font-family:var(--font-ui)!important;-webkit-font-smoothing:antialiased;overflow-x:clip;overflow-y:visible}
 html[data-psfxon] .psf-header,html[data-psfxon] .psf-footer,html[data-psfxon] .bn,html[data-psfxon] .bn-space,html[data-psfxon] .mf-bar{display:none!important}
 .xc-top,.xc-bot{position:fixed;left:0;right:0;z-index:950;background:var(--xbg);transition:transform .2s ease}
 .xc-top{top:0;height:53px;display:flex;align-items:center;gap:20px;padding:0 16px;border-bottom:1px solid var(--xln);background:color-mix(in srgb,var(--xbg) 85%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
