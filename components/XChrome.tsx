@@ -72,10 +72,9 @@ export function XChrome() {
     return () => window.removeEventListener('scroll', onScroll);
   }, [on]);
 
-  if (!on) return <style>{CSS}</style>;
   const back = () => { if (history.length > 1) history.back(); else router.push('/x'); };
   return (
-    <>
+    <div className="xc-wrap">
       <header className={'xc-top' + (hide ? ' hid' : '')}>
         <button onClick={back} aria-label="Back" className="xc-ib"><Ico d="back" /></button>
         <b className="xc-tt">{title}</b>
@@ -90,11 +89,12 @@ export function XChrome() {
         {BOTTOM.map(([h, d, l]) => <a key={h} href={h} aria-label={l}><Ico d={d} /></a>)}
       </nav>
       <style>{CSS}</style>
-    </>
+    </div>
   );
 }
 
 const CSS = `
+html:not([data-psfxon]) .xc-wrap{display:none}
 html[data-psfxon]{--xbg:#fff;--xfg:#0f1419;--xmu:#536471;--xln:#eff3f4;--xbx:rgba(176,132,30,.38);--xhb:rgba(214,168,56,.10)}
 html[data-psfxon][data-psfx=dark]{--xbg:#000;--xfg:#e7e9ea;--xmu:#71767b;--xln:#2f3336;--xbx:rgba(226,181,77,.38);--xhb:rgba(226,181,77,.10)}
 html[data-psfxon]:root,html[data-psfxon]:root[data-theme]{--bg:var(--xbg);--bg2:var(--xbg);--card:var(--xbg);--ink:var(--xfg);--ink2:var(--xfg);--ink3:var(--xmu);--line:var(--xbx);--acc:var(--xfg);--acc-h:var(--xfg);--on-acc:var(--xbg);--shadow:none;--font-ui:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--font-display:var(--font-ui)}
