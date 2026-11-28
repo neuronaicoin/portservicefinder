@@ -994,7 +994,7 @@ function PortView({ slug, providers, Head, Cell, go }: { slug: string; providers
       <div className="x-row"><button className="x-btn" onClick={() => go({ v: 'request', q: '|' + slug })}>Get quotes in {port.name}</button><a className="x-btn ol" href={`/ports/${slug}`}>Port guide</a></div>
     </div>
     <nav className="x-tabs">{([['all', 'All'], ['agent', 'Agents'], ['chandler', 'Chandlers'], ['service', 'Services']] as const).map(([k, l]) => <button key={k} className={t === k ? 'on' : ''} onClick={() => setT(k)}><span>{l}</span></button>)}</nav>
-    {shown.length ? shown.map((p) => <Cell key={p.s} p={p} />) : <div className="x-empty"><h2>No companies listed yet</h2><p>Send a request and we will find one for you in {port.name}.</p></div>}
+    {shown.length ? (t === 'all' ? ([['agent', 'Ship agents'], ['chandler', 'Ship chandlers'], ['service', 'Marine services']] as const).map(([k, l]) => { const g = list.filter((p) => p.t === k); return g.length ? <Fragment key={k}><h3 className="x-gh">{l} <span>{g.length}</span></h3>{g.map((p) => <Cell key={p.s} p={p} />)}</Fragment> : null; }) : shown.map((p) => <Cell key={p.s} p={p} />)) : <div className="x-empty"><h2>No companies listed yet</h2><p>Send a request and we will find one for you in {port.name}.</p></div>}
     <div className="x-endpad" />
   </>);
 }
@@ -1323,8 +1323,8 @@ html[data-psfx=light]:has(.xapp){--xbg:#fff}
 html[data-psfx=dark]:has(.xapp){--xbg:#000}
 body:has(.xapp){margin:0;background:var(--xbg);overflow-x:clip;overflow-y:visible}
 body:has(.xapp) .bn,body:has(.xapp) .bn-space,body:has(.xapp) .mf-bar,body:has(.xapp) .mf-wrap{display:none!important}
-.xapp{--bg:#fff;--fg:#0f1419;--mu:#536471;--ln:#eff3f4;--hv:rgba(15,20,25,.03);--sf:#f7f9f9;--ch:#eff3f4;--ac:#946800;--acb:#d6a838;--hd:rgba(255,255,255,.85);--ov:rgba(0,0,0,.4);--sh:0 0 15px rgba(101,119,134,.2),0 0 3px rgba(101,119,134,.15)}
-html[data-psfx=dark] .xapp{--bg:#000;--fg:#e7e9ea;--mu:#71767b;--ln:#2f3336;--hv:rgba(231,233,234,.03);--sf:#16181c;--ch:#202327;--ac:#e2b54d;--acb:#d6a838;--hd:rgba(0,0,0,.65);--ov:rgba(91,112,131,.4);--sh:0 0 15px rgba(255,255,255,.2),0 0 3px rgba(255,255,255,.15)}
+.xapp{--bx:rgba(176,132,30,.38);--hb:rgba(214,168,56,.10);--bg:#fff;--fg:#0f1419;--mu:#536471;--ln:#eff3f4;--hv:rgba(15,20,25,.03);--sf:#f7f9f9;--ch:#eff3f4;--ac:#946800;--acb:#d6a838;--hd:rgba(255,255,255,.85);--ov:rgba(0,0,0,.4);--sh:0 0 15px rgba(101,119,134,.2),0 0 3px rgba(101,119,134,.15)}
+html[data-psfx=dark] .xapp{--bx:rgba(226,181,77,.38);--hb:rgba(226,181,77,.10);--bg:#000;--fg:#e7e9ea;--mu:#71767b;--ln:#2f3336;--hv:rgba(231,233,234,.03);--sf:#16181c;--ch:#202327;--ac:#e2b54d;--acb:#d6a838;--hd:rgba(0,0,0,.65);--ov:rgba(91,112,131,.4);--sh:0 0 15px rgba(255,255,255,.2),0 0 3px rgba(255,255,255,.15)}
 .xapp{display:flex;justify-content:center;min-height:100vh;background:var(--bg);color:var(--fg);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:20px;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;overflow-x:clip}
 .xapp *{box-sizing:border-box}
 .xapp a{color:inherit;text-decoration:none}
@@ -1540,6 +1540,10 @@ body:has(.xapp){overscroll-behavior-y:contain}
 .x-pfr{flex-wrap:wrap}
 @media (max-width:360px){.x-cir{width:32px;height:32px}.x-row.r{gap:6px}.x-btn{padding:0 12px!important}.x-grid button{font-size:13px;padding:10px!important}}
 
+.x-panel,.x-role,.x-tside button,.x-step,.x-cats button,.x-cd,.x-rqc,.x-empty-box{border:1.5px solid var(--bx)!important}
+.x-cell:hover,.x-role:hover,.x-tside button:hover,.x-step:hover,.x-cats button:hover,.x-list button:hover,.x-prow:hover,.x-trd:hover,.x-set:hover{background:var(--hb)!important}
+.x-cell,.x-role,.x-tside button,.x-step,.x-cats button,.x-list button,.x-prow{transition:background .15s}
+.x-gh{font-size:19px;line-height:24px;font-weight:800;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:2px;text-decoration-color:var(--acb);padding:18px 16px 6px}.x-gh span{font-size:14px;font-weight:600;color:var(--mu);text-decoration:none;display:inline-block;margin-left:4px}
 @media (min-width:1400px){.x-left{width:300px}.x-main{width:680px}.x-right{width:400px}.x-big{width:250px}}
 @media (min-width:1700px){.x-main{width:740px}.x-right{width:420px}.x-left{width:320px}}
 @media (max-width:1265px){.x-left{width:88px;align-items:center}.x-nav>span:not(.x-ni),.x-acct span:nth-child(2){display:none}.x-big{width:52px;height:52px}.x-big span{display:none}.x-big svg{display:block}.x-acct{width:auto}}

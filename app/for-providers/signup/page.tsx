@@ -124,6 +124,7 @@ export default function ProviderSignupPage() {
                 <button
                   key={t.value}
                   type="button"
+                  className="ptype"
                   onClick={() => setProviderType(t.value)}
                   style={{
                     padding: "10px 6px",

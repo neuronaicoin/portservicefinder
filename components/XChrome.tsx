@@ -95,9 +95,9 @@ export function XChrome() {
 }
 
 const CSS = `
-html[data-psfxon]{--xbg:#fff;--xfg:#0f1419;--xmu:#536471;--xln:#eff3f4}
-html[data-psfxon][data-psfx=dark]{--xbg:#000;--xfg:#e7e9ea;--xmu:#71767b;--xln:#2f3336}
-html[data-psfxon]:root,html[data-psfxon]:root[data-theme]{--bg:var(--xbg);--bg2:var(--xbg);--card:var(--xbg);--ink:var(--xfg);--ink2:var(--xfg);--ink3:var(--xmu);--line:var(--xln);--acc:var(--xfg);--acc-h:var(--xfg);--on-acc:var(--xbg);--shadow:none;--font-ui:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--font-display:var(--font-ui)}
+html[data-psfxon]{--xbg:#fff;--xfg:#0f1419;--xmu:#536471;--xln:#eff3f4;--xbx:rgba(176,132,30,.38);--xhb:rgba(214,168,56,.10)}
+html[data-psfxon][data-psfx=dark]{--xbg:#000;--xfg:#e7e9ea;--xmu:#71767b;--xln:#2f3336;--xbx:rgba(226,181,77,.38);--xhb:rgba(226,181,77,.10)}
+html[data-psfxon]:root,html[data-psfxon]:root[data-theme]{--bg:var(--xbg);--bg2:var(--xbg);--card:var(--xbg);--ink:var(--xfg);--ink2:var(--xfg);--ink3:var(--xmu);--line:var(--xbx);--acc:var(--xfg);--acc-h:var(--xfg);--on-acc:var(--xbg);--shadow:none;--font-ui:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--font-display:var(--font-ui)}
 html[data-psfxon] body{background:var(--xbg)!important;color:var(--xfg);font-family:var(--font-ui)!important;-webkit-font-smoothing:antialiased;overflow-x:clip;overflow-y:visible}
 html[data-psfxon] .psf-header,html[data-psfxon] .psf-footer,html[data-psfxon] .bn,html[data-psfxon] .bn-space,html[data-psfxon] .mf-bar{display:none!important}
 .xc-top,.xc-bot{position:fixed;left:0;right:0;z-index:950;background:var(--xbg);transition:transform .2s ease}
@@ -114,6 +114,8 @@ html[data-psfxon] .vh-strip>div{padding:8px 16px!important}
 html[data-psfxon] .vh-strip a{font-size:17px;font-weight:800!important}
 html[data-psfxon] .vh-free{background:rgba(0,186,124,.12);color:#00ba7c!important;border-radius:99px;padding:5px 12px;font-size:13px}
 html[data-psfxon] body{padding-top:53px;padding-bottom:calc(60px + env(safe-area-inset-bottom))}
+html[data-psfxon] .psf-pcard,html[data-psfxon] form.rounded-2xl,html[data-psfxon] .ptype{border-width:1.5px!important}
+html[data-psfxon] .ptype:hover,html[data-psfxon] .psf-pcard:hover{background:var(--xhb)!important}
 @media (min-width:601px){
   .xc-top,.xc-bot{display:none}
   html[data-psfxon] body{padding-top:0;padding-bottom:0;padding-left:88px}
@@ -131,4 +133,5 @@ html[data-psfxon] body{padding-top:53px;padding-bottom:calc(60px + env(safe-area
   .xc-nav span{display:inline}
   .xc-big{width:234px;display:flex;justify-content:center}.xc-big span{display:inline;font-size:17px}.xc-big svg{display:none}
 }
+@media (min-width:1600px){html[data-psfxon] body{padding-right:275px}}
 `;
