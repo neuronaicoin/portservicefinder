@@ -8,7 +8,7 @@ import { submitRfq } from '@/lib/rfq';
 import { supabaseBrowser } from '@/lib/supabase-browser';
 import { LANGS, applyLang, getLang, setLang, translateUrl } from '@/lib/gt';
 
-export type FeedItem = { id: string; kind: 'member' | 'guide' | 'data' | 'post'; at: string; author: string; handle: string; badge?: boolean; text: string; sub?: string; href: string; pid?: string; img?: string; likes?: number; replies?: number; reposts?: number; op?: boolean; opKind?: string; req?: { port: string; country: string; service: string; vessel: string; eta: string; urgent: boolean } };
+export type FeedItem = { id: string; kind: 'member' | 'guide' | 'data' | 'post'; at: string; author: string; handle: string; badge?: boolean; text: string; sub?: string; href: string; pid?: string; img?: string; likes?: number; replies?: number; reposts?: number; op?: boolean; opKind?: string; req?: { port: string; country: string; service: string; vessel: string; eta: string; urgent: boolean }; uid?: string | null; edited?: boolean; raw?: string };
 export type XProvider = { id: string; s: string; n: string; t: string; tl: string; c: string; f: string; p: string[]; sv: string[]; b: string; wa: string; ph: string; em: string; w: string; cl: boolean; j: string };
 type View = { v: 'home' | 'search' | 'find' | 'profile' | 'port' | 'post' | 'notifs' | 'chat' | 'saved' | 'request' | 'tools' | 'login' | 'compose' | 'me' | 'settings' | 'edit' | 'u' | 'requests'; a?: string; q?: string };
 
@@ -130,8 +130,8 @@ function topInterest(): string | null {
 
 /* ---------- app ---------- */
 type Me = { user_id: string; kind: 'operator' | 'provider'; name: string; provider_id: string | null; gold: boolean; handle: string | null; handle_changed_at: string | null; bio: string | null; country: string | null; created_at: string; avatar_url?: string | null; banner_url?: string | null };
-type DbPost = { id: string; auto_key?: string | null; body: string; image_url: string | null; likes: number; replies: number; reposts: number; created_at: string; user_id: string | null; kind?: string; req_port?: string | null; req_country?: string | null; req_service?: string | null; req_vessel?: string | null; req_eta?: string | null; req_urgent?: boolean; x_profiles: { name: string; kind: string; provider_id: string | null; gold: boolean; handle?: string | null; avatar_url?: string | null } | null };
-const POST_COLS = 'id,auto_key,body,image_url,likes,replies,reposts,created_at,user_id,kind,req_port,req_country,req_service,req_vessel,req_eta,req_urgent,x_profiles!x_posts_user_id_fkey(name,kind,provider_id,gold,handle,avatar_url)';
+type DbPost = { id: string; auto_key?: string | null; edited_at?: string | null; body: string; image_url: string | null; likes: number; replies: number; reposts: number; created_at: string; user_id: string | null; kind?: string; req_port?: string | null; req_country?: string | null; req_service?: string | null; req_vessel?: string | null; req_eta?: string | null; req_urgent?: boolean; x_profiles: { name: string; kind: string; provider_id: string | null; gold: boolean; handle?: string | null; avatar_url?: string | null } | null };
+const POST_COLS = 'id,auto_key,edited_at,body,image_url,likes,replies,reposts,created_at,user_id,kind,req_port,req_country,req_service,req_vessel,req_eta,req_urgent,x_profiles!x_posts_user_id_fkey(name,kind,provider_id,gold,handle,avatar_url)';
 const LINK_RE = /(https?:\/\/|www\.|\b[a-z0-9-]+\.(com|net|org|io|co|uk|tr|gr|sg|nl|de|info|biz|me|app|xyz)\b)/i;
 const plain = (e: unknown) => (e && typeof e === 'object' && 'message' in e ? String((e as { message: string }).message) : 'Something went wrong').replace(/^.*?:\s*/, '');
 
@@ -171,6 +171,24 @@ export function XApp({ items, providers, trending, listed, joined, seo }: { item
   const byId = useMemo(() => new Map(providers.map((p) => [p.id, p])), [providers]);
 
   const say = (t: string) => { setToast(t); setTimeout(() => setToast(''), 2400); };
+  const [pm, setPm] = useState<{ pid: string; text: string; req: boolean; step: 'menu' | 'edit' | 'del' } | null>(null);
+  const [pmBusy, setPmBusy] = useState(false);
+  const delPost = async (pid: string) => {
+    setPmBusy(true);
+    const { error } = await supabaseBrowser.from('x_posts').delete().eq('id', pid);
+    setPmBusy(false);
+    if (error) return say('Could not delete. Try again.');
+    setDb((xs) => xs.filter((x) => x.id !== pid)); setPm(null); say('Post deleted');
+    if (view.v === 'post') { if (XNAV.d > 0) history.back(); else go({ v: 'home' }); }
+  };
+  const saveEdit = async (pid: string, body: string) => {
+    const t = body.trim(); if (!t) return;
+    setPmBusy(true);
+    const { error } = await supabaseBrowser.rpc('x_edit_post', { p_id: pid, p_body: t });
+    setPmBusy(false);
+    if (error) return say(error.message.includes('long') ? 'Too long' : 'Could not save. Try again.');
+    setDb((xs) => xs.map((x) => (x.id === pid ? { ...x, body: t, edited_at: new Date().toISOString() } : x))); setPm(null); say('✓ Post updated');
+  };
 
   const loadFeed = useCallback(async () => {
     const [r1, r2] = await Promise.all([
@@ -406,10 +424,10 @@ export function XApp({ items, providers, trending, listed, joined, seo }: { item
     if (d.kind === 'request') {
       const ref = ALL_PORTS.find((x) => x.name === d.req_port && x.country === d.req_country);
       const svcL = d.req_service ? svcLabel(d.req_service) : 'Any service';
-      return { id: 'p-' + d.id, pid: d.id, kind: 'post', at: d.created_at, author: 'Quote request', handle: 'requests', text: `${d.req_urgent ? '⚡ Urgent · ' : ''}${svcL} needed in #${(d.req_port || '').replace(/[^A-Za-z0-9]/g, '')} ${ref?.flag || FLAG[d.req_country || ''] || ''}\n\n${d.body}`, likes: d.likes, replies: d.replies, reposts: d.reposts, href: ref ? '/ports/' + ref.slug : '', req: { port: d.req_port || '', country: d.req_country || '', service: d.req_service || '', vessel: d.req_vessel || '', eta: d.req_eta || '', urgent: !!d.req_urgent } };
+      return { id: 'p-' + d.id, pid: d.id, kind: 'post', at: d.created_at, author: 'Quote request', handle: 'requests', text: `${d.req_urgent ? '⚡ Urgent · ' : ''}${svcL} needed in #${(d.req_port || '').replace(/[^A-Za-z0-9]/g, '')} ${ref?.flag || FLAG[d.req_country || ''] || ''}\n\n${d.body}`, likes: d.likes, replies: d.replies, reposts: d.reposts, href: ref ? '/ports/' + ref.slug : '', req: { port: d.req_port || '', country: d.req_country || '', service: d.req_service || '', vessel: d.req_vessel || '', eta: d.req_eta || '', urgent: !!d.req_urgent }, uid: d.user_id, edited: !!d.edited_at, raw: d.body };
     }
     const pr = d.x_profiles; const comp = pr?.provider_id ? byId.get(pr.provider_id) : undefined;
-    return { id: 'p-' + d.id, pid: d.id, kind: 'post', at: d.created_at, author: pr?.name || 'Member', handle: comp?.s || pr?.handle || (pr?.kind === 'operator' ? 'operator' : 'member'), badge: !!pr?.gold, text: d.body, img: d.image_url || undefined, likes: d.likes, replies: d.replies, reposts: d.reposts, href: comp ? comp.s : '', op: !comp, opKind: pr?.kind };
+    return { id: 'p-' + d.id, pid: d.id, kind: 'post', at: d.created_at, author: pr?.name || 'Member', handle: comp?.s || pr?.handle || (pr?.kind === 'operator' ? 'operator' : 'member'), badge: !!pr?.gold, text: d.body, img: d.image_url || undefined, likes: d.likes, replies: d.replies, reposts: d.reposts, href: comp ? comp.s : '', op: !comp, opKind: pr?.kind, uid: d.user_id, edited: !!d.edited_at, raw: d.body };
   }, [byId, itemById]);
   const [sugg, setSugg] = useState<{ port: PortRef; list: XProvider[] } | null>(null);
   useEffect(() => {
@@ -445,7 +463,7 @@ export function XApp({ items, providers, trending, listed, joined, seo }: { item
       <article className={'x-post' + (big ? ' big' : '')} onClick={() => !big && openItem(i)}>
         <div className="x-pl" onClick={(e) => { e.stopPropagation(); if (bySlug.has(i.handle)) go({ v: 'profile', a: i.handle }); }}><Av name={i.author} handle={i.handle} /></div>
         <div className="x-pr">
-          <div className="x-hd"><b>{i.author}</b>{i.badge && <Badge />}<span>{i.op ? (i.opKind === 'operator' ? 'Operator' : 'Company') : '@' + i.handle.slice(0, 20)}</span><span>·</span><span>{ago(i.at)}</span></div>
+          <div className="x-hd"><b>{i.author}</b>{i.badge && <Badge />}<span>{i.op ? (i.opKind === 'operator' ? 'Operator' : 'Company') : '@' + i.handle.slice(0, 20)}</span><span>·</span><span>{ago(i.at)}</span>{i.edited && <span className="x-ed">· Edited</span>}{!!me && !!i.pid && i.uid === me.user_id && <button className="x-more" aria-label="More" onClick={(e) => { e.stopPropagation(); setPm({ pid: i.pid!, text: i.raw ?? i.text, req: !!i.req, step: 'menu' }); }}>⋯</button>}</div>
           <div className="x-tx"><Rich text={i.text} /></div>
           {(i.kind === 'post' && i.handle !== 'portservicefinder') && <a className="x-trl" href={translateUrl(i.text)} target="_blank" rel="noopener" onClick={(e) => e.stopPropagation()}>Translate post</a>}
           {i.img && <img className="x-img" src={i.img} alt="" loading="lazy" />}
@@ -684,6 +702,30 @@ export function XApp({ items, providers, trending, listed, joined, seo }: { item
               <p className="x-mu">{inApp() ? <>Chrome opens. Then choose <b>Install app</b> from Chrome’s menu (⋮).</> : <>Open your browser menu (⋮) and choose <b>Install app</b> or <b>Add to Home screen</b>.</>}</p>
             </>)}
             <button className="x-btn ol full" onClick={() => setSheet('')}>Got it</button>
+          </div>
+        </div>
+      )}
+      {pm && (
+        <div className="x-sheet" onClick={() => !pmBusy && setPm(null)}>
+          <div onClick={(e) => e.stopPropagation()}>
+            {pm.step === 'menu' && (<>
+              <button className="x-pmi" onClick={() => setPm({ ...pm, step: 'edit' })}>✏️&nbsp; Edit post</button>
+              <button className="x-pmi red" onClick={() => setPm({ ...pm, step: 'del' })}>🗑️&nbsp; Delete post</button>
+              <button className="x-btn ol full" onClick={() => setPm(null)}>Cancel</button>
+            </>)}
+            {pm.step === 'edit' && (<>
+              <b>Edit post</b>
+              <textarea className="x-pmt" value={pm.text} maxLength={pm.req ? 600 : 160} autoFocus onChange={(e) => setPm({ ...pm, text: e.target.value })} />
+              <span className="x-mu sm" style={{ textAlign: 'right' }}>{pm.text.length}/{pm.req ? 600 : 160}</span>
+              <button className="x-btn full" disabled={pmBusy || !pm.text.trim()} onClick={() => saveEdit(pm.pid, pm.text)}>{pmBusy ? 'Saving…' : 'Save'}</button>
+              <button className="x-btn ol full" onClick={() => setPm(null)}>Cancel</button>
+            </>)}
+            {pm.step === 'del' && (<>
+              <b>Delete post?</b>
+              <p className="x-mu" style={{ marginBottom: 10 }}>It will be removed from your profile and the feed. This can’t be undone.</p>
+              <button className="x-btn full x-del" disabled={pmBusy} onClick={() => delPost(pm.pid)}>{pmBusy ? 'Deleting…' : 'Delete'}</button>
+              <button className="x-btn ol full" onClick={() => setPm(null)}>Cancel</button>
+            </>)}
           </div>
         </div>
       )}
@@ -1595,6 +1637,11 @@ body:has(.xapp){overscroll-behavior-y:contain}
 .x-phd.on .x-circ{background:transparent!important;color:var(--fg)!important}
 .x-ban.sm{height:110px}
 .x-ff{display:flex;gap:18px}
+.x-more{margin-left:auto;background:none;border:0;color:var(--mu);font-size:20px;line-height:1;padding:0 4px;cursor:pointer;border-radius:99px}.x-more:hover{background:var(--hv)}
+.x-ed{color:var(--mu)}
+.x-pmi{display:flex;align-items:center;width:100%;background:none;border:0;padding:14px 4px;font-size:17px;font-weight:600;color:var(--fg);text-align:left;cursor:pointer;border-bottom:1px solid var(--ln)}.x-pmi.red{color:#f4212e}
+.x-pmt{width:100%;min-height:110px;border:1.5px solid var(--bx);border-radius:12px;padding:12px;font:inherit;font-size:16px;background:var(--bg);color:var(--fg);resize:vertical}
+.x-del{background:#f4212e!important;color:#fff!important}
 .x-sheet{position:fixed;inset:0;background:var(--ov);z-index:85;display:flex;align-items:flex-end;justify-content:center;animation:xf .2s}
 .x-sheet>div{width:100%;max-width:600px;background:var(--bg);border-radius:16px 16px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:4px}
 .x-sheet>div>b{font-size:19px;margin-bottom:8px}.x-step2 svg{display:inline-block!important;vertical-align:-3px;margin:0 2px}
