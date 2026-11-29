@@ -92,7 +92,7 @@ const SERVICES: { key: string; label: string; emoji: string; words: string[] }[]
     words: [m.key, ...m.label.toLowerCase().split(/[^a-z]+/).filter((w) => w.length > 3 && !['service', 'supply', 'survey', 'inspection', 'disposal', 'cleaning', 'system', 'systems', 'update'].includes(w))],
   })),
 ];
-const EMO: Record<string, string> = { agent: '🧭', chandler: '📦', bunker: '⛽', crew: '👥', engine: '⚙️', diving: '🤿', survey: '📋', freshwater: '💧', liferaft: '🛟', electrical: '⚡', hull: '🚢', garbage: '♻️', lubricant: '🛢️', refrigeration: '❄️' };
+const EMO: Record<string, string> = { agent: '🧭', chandler: '📦', bunker: '⛽', crew: '👥', engine: '⚙️', diving: '🤿', survey: '📋', freshwater: '💧', liferaft: '🛟', electrical: '⚡', hull: '🚢', garbage: '♻️', lubricant: '🛢️', refrigeration: '❄️', navigation: '📡', crane: '🏗️', welding: '🔥', mooring: '🪢', ndt: '🔬', firefighting: '🧯', ballast: '🌊', hydraulics: '🔩', boiler: '♨️', painting: '🎨', sewage: '🚽', tank: '🛁', slop: '🪣', holdcleaning: '🧹', lashing: '⛓️', anchor: '⚓', pilotladder: '🪜', gasfree: '🧪', gmdss: '📻', ecdis: '🗺️', imo: '📑', pestcontrol: '🐀', maintenance: '🛠️' };
 const QUICK = ['agent', 'chandler', 'bunker', 'crew', 'engine', 'diving', 'survey', 'freshwater', 'liferaft', 'electrical'];
 const svcLabel = (k: string) => (k === 'other' ? 'Other service' : SERVICES.find((s) => s.key === k)?.label || k);
 const offers = (p: XProvider, k: string) => (k === 'agent' || k === 'chandler' ? p.t === k : p.sv.includes(k) || (p.t === 'service' && !p.sv.length && false));
@@ -548,7 +548,7 @@ export function XApp({ items, providers, trending, listed, joined, seo }: { item
             <section className="x-sugg">
               <h3>Suggested for you</h3><p className="x-mu">Because you looked at <button className="x-ht" onClick={() => go({ v: 'port', a: sugg.port.slug })}>#{sugg.port.name.replace(/[^A-Za-z0-9]/g, '')}</button></p>
               {sugg.list.map((p) => <Cell key={p.s} p={p} />)}
-              <button className="x-hint" onClick={() => go({ v: 'port', a: sugg.port.slug })}>Show all in {sugg.port.name} →</button>
+              <button className="x-hint x-showall" onClick={() => go({ v: 'port', a: sugg.port.slug })}>Show all in {sugg.port.name} →</button>
             </section>
           )}
         </Fragment>))}
@@ -1559,7 +1559,7 @@ html[data-psfx=dark] .xapp{--bx:rgba(226,181,77,.38);--hb:rgba(226,181,77,.10);-
 .x-h2{font-size:20px;line-height:24px;font-weight:800;padding:12px 16px}
 .x-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 16px 8px}
 .x-grid button{display:flex!important;align-items:center;gap:10px;border:1px solid var(--ln)!important;border-radius:14px;padding:12px!important;font-weight:600;font-size:14px;line-height:18px}.x-grid button:hover{background:var(--hv)}.x-grid span{font-size:20px}
-.x-hint{display:block;color:var(--mu);font-size:14px;padding:8px 16px 4px}.x-hint button{color:var(--ac)!important}
+.x-showall{width:fit-content;margin:8px auto 6px!important;padding:8px 18px!important;color:var(--ac)!important;font-weight:700;border:1px solid var(--ln,#e5e7eb);border-radius:999px;text-align:center}.x-hint{display:block;color:var(--mu);font-size:14px;padding:8px 16px 4px}.x-hint button{color:var(--ac)!important}
 .x-trd{display:flex!important;flex-direction:column;width:100%;padding:12px 16px!important}.x-trd:hover{background:var(--hv)}.x-trd small{color:var(--mu);font-size:13px;line-height:16px}.x-trd b{font-weight:700;margin:2px 0}
 .x-sin{flex:1;display:flex;align-items:center;gap:10px;height:42px;border-radius:99px;background:var(--ch);padding:0 14px;color:var(--mu);border:1px solid transparent}
 .x-sin:focus-within{border-color:var(--acb);background:var(--bg);color:var(--acb)}
