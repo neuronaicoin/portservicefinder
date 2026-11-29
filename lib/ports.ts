@@ -208,6 +208,12 @@ export const MARINE_SERVICES = [
   { key: 'ecdis', label: 'ECDIS Update Service' },
   { key: 'imo', label: 'IMO / Flag Documentation' },
   { key: 'pestcontrol', label: 'Pest Control & Fumigation' },
+  { key: 'spares', label: 'Spare Parts Logistics & Delivery' },
+  { key: 'launch', label: 'Launch Boat Services' },
+  { key: 'towage', label: 'Towage & Salvage' },
+  { key: 'cargosurvey', label: 'Draft, Cargo & Bunker Survey' },
+  { key: 'vsat', label: 'VSAT / Starlink & IT' },
+  { key: 'medical', label: 'Medical Supplies & Doctor Visit' },
 ];
 
 export const CHANDLER_CATEGORIES = [
