@@ -87,6 +87,8 @@ I have signed for spares at midnight on the gangway, in the rain, with the pilot
 
 Find local agents through our guide on [how to find a ship agent in any port](/blog/how-to-find-ship-agent-any-port-2026), or search the port directly on [PortServiceFinder](/ports). For urgent technical problems, see [urgent engine repair at port](/blog/urgent-marine-engine-repair-at-port-find-service-engineer-2026).
 
+Delivering at anchorage? Spares delivery usually goes together with a launch boat, and often with a survey or a technician visit. See our guide to [spare parts logistics, launch boats, towage, surveys, Starlink and ship doctors](/blog/ship-spares-logistics-launch-boat-towage-draft-survey-starlink-ship-doctor-2026).
+
 ## Frequently asked questions
 
 **Q: Do I always need an agent to deliver spares?**
