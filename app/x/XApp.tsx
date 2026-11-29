@@ -240,24 +240,46 @@ export function XApp({ items, providers, trending, listed, joined, seo }: { item
   // pull down to refresh (data only, layout stays)
   useEffect(() => {
     if (view.v !== 'home' && view.v !== 'notifs' && view.v !== 'requests') return;
-    let y0 = -1; let d = 0;
-    const s = (e: TouchEvent) => { y0 = window.scrollY <= 0 ? e.touches[0].clientY : -1; d = 0; armed = false; };
-    let armed = false;
-    const m = (e: TouchEvent) => { if (y0 < 0) return; d = Math.max(0, e.touches[0].clientY - y0); if (d > 0 && window.scrollY <= 0) { setPull(Math.min(60, d * 0.7)); if (!armed && d >= 18) { armed = true; haptic(10); } } };
-    const en = async () => {
-      if (y0 >= 0 && d >= 18) {
-        setRefreshing(true); setPull(48);
-        await Promise.all([loadFeed(), me ? loadMine(me.user_id) : Promise.resolve()]);
-        router.refresh();
-        setTimeout(() => { setRefreshing(false); setPull(0); }, 400);
-      } else setPull(0);
-      y0 = -1; d = 0; armed = false;
+    let y0 = -1; let d = 0; let busy = false;
+    const s = (e: TouchEvent) => { y0 = !busy && window.scrollY <= 0 ? e.touches[0].clientY : -1; d = 0; };
+    const go = async () => {
+      busy = true; y0 = -1; setRefreshing(true); setPull(44); haptic(10);
+      const stop = setTimeout(() => { setRefreshing(false); setPull(0); busy = false; }, 6000);
+      try { await Promise.all([loadFeed(), me ? loadMine(me.user_id) : Promise.resolve()]); router.refresh(); } catch {}
+      clearTimeout(stop); setTimeout(() => { setRefreshing(false); setPull(0); busy = false; }, 300);
     };
+    const m = (e: TouchEvent) => {
+      if (y0 < 0 || busy) return;
+      d = Math.max(0, e.touches[0].clientY - y0);
+      if (window.scrollY > 0) { y0 = -1; setPull(0); return; }
+      if (d > 0) setPull(Math.min(44, d * 0.9));
+      if (d >= 10) go();
+    };
+    const en = () => { if (!busy) setPull(0); y0 = -1; d = 0; };
     window.addEventListener('touchstart', s, { passive: true });
     window.addEventListener('touchmove', m, { passive: true });
     window.addEventListener('touchend', en);
-    return () => { window.removeEventListener('touchstart', s); window.removeEventListener('touchmove', m); window.removeEventListener('touchend', en); };
+    window.addEventListener('touchcancel', en);
+    return () => { window.removeEventListener('touchstart', s); window.removeEventListener('touchmove', m); window.removeEventListener('touchend', en); window.removeEventListener('touchcancel', en); setPull(0); setRefreshing(false); };
   }, [view.v, me, loadFeed, loadMine, router]);
+
+  // coming back to the app (reopened from home screen / tab switched back): always show fresh content
+  useEffect(() => {
+    let hiddenAt = 0;
+    const back = (long: boolean) => {
+      loadFeed(); router.refresh();
+      if (long) { XNAV.d = 0; history.replaceState(null, '', location.pathname === '/' ? '/' : '/x'); setView({ v: 'home' }); window.scrollTo(0, 0); }
+    };
+    const vis = () => {
+      if (document.visibilityState === 'hidden') { hiddenAt = Date.now(); return; }
+      if (hiddenAt && Date.now() - hiddenAt > 20000) back(Date.now() - hiddenAt > 10 * 60000);
+      hiddenAt = 0;
+    };
+    const show = (e: PageTransitionEvent) => { if (e.persisted) back(true); };
+    document.addEventListener('visibilitychange', vis);
+    window.addEventListener('pageshow', show);
+    return () => { document.removeEventListener('visibilitychange', vis); window.removeEventListener('pageshow', show); };
+  }, [loadFeed, router]);
 
   // swipe left/right on the home screen switches For you / Find a service
   useEffect(() => {
