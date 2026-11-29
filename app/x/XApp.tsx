@@ -107,7 +107,7 @@ function parseQuery(q: string) {
 }
 
 /* ---------- install + push ---------- */
-const VAPID_PUBLIC = 'BDVjhJK27SOVdJlaRZd0xvt_R088K2rn9GGqVPs6NIDHW6UXZzbhX18zJWdeXhPW0CxgzTia_VVPDOsDgjM1BA0';
+const VAPID_PUBLIC = 'BMkd6gMYIiuAY8OpYcr2XOwNpYGHjl_C9-Et9Bk2evdLYwp1aJ-665XPk4ciV251JR_KSlj49zyhdThgz7Lw5Fc';
 const b64u = (s: string) => { const p = '='.repeat((4 - (s.length % 4)) % 4); const r = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(r, (c) => c.charCodeAt(0)); };
 type BIP = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> };
 
