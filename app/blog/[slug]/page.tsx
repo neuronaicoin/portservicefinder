@@ -120,6 +120,11 @@ const CSS = `
 .bp-links .t{color:var(--acc);font-weight:600;font-size:16px}
 .bp-links .n{display:block;color:var(--ink3);font-size:14px;margin-top:2px}
 .bp-cta{display:grid;gap:12px;margin-top:20px}
+.bp-inl{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:26px 0;padding:16px;border:1.5px solid rgba(201,162,39,.45);border-radius:14px;background:rgba(201,162,39,.06)}
+.bp-inl>div{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.bp-inl b{font-size:16px;color:var(--ink)}
+.bp-inl span{font-size:14px;line-height:1.5;color:var(--ink2)}
+@media (max-width:640px){.bp-inl{grid-template-columns:1fr}}
 .bp-cta .bp-box p{color:var(--ink2);font-size:15px;line-height:1.6;margin:0 0 14px}
 .bp-btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:10px;font-weight:600;font-size:15px;text-decoration:none}
 .bp-btn.pri{background:var(--acc);color:var(--on-acc)}
@@ -267,7 +272,36 @@ export default async function BlogPostPage({ params }: PageProps) {
               </nav>
             )}
 
-            <div className="bp-body" dangerouslySetInnerHTML={{ __html: html }} />
+            {(() => {
+              const cut = (() => { const i = html.indexOf('</p>', Math.floor(html.length * 0.42)); return i > 0 ? i + 4 : -1; })();
+              const qp = port ? `/?v=request&q=${encodeURIComponent(`|${port.name}|${port.country}`)}` : '/?v=request';
+              const box = (
+                <aside className="bp-inl" aria-label="PortServiceFinder">
+                  <div>
+                    <b>{port ? `Work at ${port.name}?` : 'Ship agent, chandler or marine service?'}</b>
+                    <span>List your company free. Operators search PortServiceFinder by port and contact providers directly.</span>
+                    <Link href="/for-providers/signup" className="bp-btn pri gold">List your company free</Link>
+                  </div>
+                  <div>
+                    <b>{port ? `Need a provider at ${port.name}?` : 'Need a provider in port?'}</b>
+                    <span>Post a quote request now. It goes live on the feed and providers reply to you.</span>
+                    <Link href={qp} className="bp-btn sec">Request a quote</Link>
+                  </div>
+                </aside>
+              );
+              return cut > 0 ? (
+                <>
+                  <div className="bp-body" dangerouslySetInnerHTML={{ __html: html.slice(0, cut) }} />
+                  {box}
+                  <div className="bp-body" dangerouslySetInnerHTML={{ __html: html.slice(cut) }} />
+                </>
+              ) : (
+                <>
+                  <div className="bp-body" dangerouslySetInnerHTML={{ __html: html }} />
+                  {box}
+                </>
+              );
+            })()}
           </article>
 
           {links.length > 0 && (
@@ -315,7 +349,7 @@ export default async function BlogPostPage({ params }: PageProps) {
                     <Link href={port ? `/ports/${port.slug}` : '/providers'} className="bp-btn pri">
                       {port ? `Search ${port.name}` : 'Search providers'}
                     </Link>
-                    <Link href="/request-quote" className="bp-btn sec">Request a quote</Link>
+                    <Link href={port ? `/?v=request&q=${encodeURIComponent(`|${port.name}|${port.country}`)}` : '/?v=request'} className="bp-btn sec">Request a quote</Link>
                   </div>
                 </div>
                 <div className="bp-box">

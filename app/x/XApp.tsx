@@ -496,6 +496,11 @@ export function XApp({ items, providers, trending, listed, joined, seo }: { item
           <div><b>Find an agent, chandler or service</b><small>Pick a country, a port and what you need</small></div>
           <span className="x-askb">Search</span>
         </div>
+        <div className="x-ask x-ask2" onClick={() => go({ v: 'request' })}>
+          <span className="x-askic"><Ico d="mail" s={22} w={2.2} /></span>
+          <div><b>Need a provider at a port?</b><small>Post a free quote request. It goes live here and providers reply.</small></div>
+          <span className="x-askb">Get quotes</span>
+        </div>
         <Compose inline me={me} onNeedLogin={() => { say('You are not a member. Join free to post.'); go({ v: 'login' }); }} onPosted={(d) => { setDb((xs) => [d, ...xs]); say('Your post was sent'); }} />
         {feed.map((i, n) => (<Fragment key={i.id}>
           <Post i={i} />
@@ -1423,6 +1428,8 @@ html[data-psfx=dark] .xapp{--bx:rgba(226,181,77,.38);--hb:rgba(226,181,77,.10);-
 .x-ask>div{flex:1;min-width:0}
 .x-ask b{display:block;font-size:19px;line-height:24px;font-weight:800}.x-ask small{display:block;color:var(--mu);font-size:14px;margin-top:2px}
 .x-askic{width:50px;height:50px;flex:none;border-radius:50%;background:#0d1b4a;color:#e2b54d;display:grid;place-items:center}
+.x-ask2{border-style:dashed!important;margin-top:0!important}
+.x-ask2 .x-askic{background:transparent;border:2px solid #c9a227}
 .x-askb{flex:none;background:var(--fg);color:var(--bg);font-weight:700;font-size:15px;border-radius:99px;padding:9px 18px}
 @media (max-width:600px){.x-ask{margin:8px 12px;padding:9px 10px;gap:10px;border-width:1.5px;border-radius:14px}.x-ask b{font-size:15px;line-height:19px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.x-ask small{font-size:13px;line-height:17px;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.x-askic{width:36px;height:36px}.x-askic svg{width:18px;height:18px}.x-askb{padding:6px 12px;font-size:13px}}
 .x-chips{display:flex;gap:8px;padding:12px 16px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--ln)}.x-chips::-webkit-scrollbar{display:none}
