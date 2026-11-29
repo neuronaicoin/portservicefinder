@@ -40,6 +40,15 @@ export function XChrome() {
   const [on, setOn] = useState(false);
   const [title, setTitle] = useState('');
   const [hide, setHide] = useState(false);
+  useEffect(() => {
+    if (path === '/' || /^\/(x|admin)(\/|$)/.test(path)) return;
+    try {
+      const k = 'psft_page:' + path; if (sessionStorage.getItem(k)) return; sessionStorage.setItem(k, '1');
+      let r = 'direct'; try { if (document.referrer) r = new URL(document.referrer).hostname; } catch {}
+      const b = JSON.stringify({ e: 'visit', d: `${path} | ${r} | ${navigator.language} | ${/Mobi|Android|iPhone/i.test(navigator.userAgent) ? 'mobile' : 'desktop'}` });
+      navigator.sendBeacon ? navigator.sendBeacon('/api/track', new Blob([b], { type: 'application/json' })) : fetch('/api/track', { method: 'POST', body: b, keepalive: true }).catch(() => {});
+    } catch {}
+  }, [path]);
 
   useEffect(() => {
     let enabled = true, app = false;

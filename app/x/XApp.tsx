@@ -112,6 +112,14 @@ const b64u = (s: string) => { const p = '='.repeat((4 - (s.length % 4)) % 4); co
 type BIP = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> };
 
 /* ---------- interests (on this device only) ---------- */
+function track(e: string, d = '') {
+  try {
+    const k = 'psft_' + e + ':' + d; if (sessionStorage.getItem(k)) return; sessionStorage.setItem(k, '1');
+    const b = JSON.stringify({ e, d: d.slice(0, 180) });
+    if (navigator.sendBeacon) navigator.sendBeacon('/api/track', new Blob([b], { type: 'application/json' }));
+    else fetch('/api/track', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: b, keepalive: true }).catch(() => {});
+  } catch {}
+}
 function bumpInterest(slug?: string) {
   if (!slug) return;
   try { const m = JSON.parse(localStorage.getItem('psfx_int') || '{}'); m[slug] = (m[slug] || 0) + 1; localStorage.setItem('psfx_int', JSON.stringify(m)); } catch {}
@@ -129,6 +137,7 @@ const plain = (e: unknown) => (e && typeof e === 'object' && 'message' in e ? St
 
 export function XApp({ items, providers, trending, listed, joined, seo }: { items: FeedItem[]; providers: XProvider[]; trending: [string, number][]; listed: number; joined: number; seo?: React.ReactNode }) {
   const [view, setView] = useState<View>({ v: 'home' });
+  useEffect(() => { let r = ''; try { r = document.referrer ? new URL(document.referrer).hostname : 'direct'; } catch {} track('visit', `${location.pathname}${location.search} | ${r} | ${navigator.language} | ${/Mobi|Android|iPhone/i.test(navigator.userAgent) ? 'mobile' : 'desktop'}`); }, []);
   const [tab, setTab] = useState<'for' | 'find'>('for');
   const [drawer, setDrawer] = useState(false);
   const [theme, setTheme] = useState<'dark' | 'light'>('dark');
@@ -321,6 +330,7 @@ export function XApp({ items, providers, trending, listed, joined, seo }: { item
 
   const go = useCallback((n: View) => {
     if (n.v === 'port') bumpInterest(n.a);
+    if (n.v !== 'home') track('view', n.v + (n.a ? ':' + n.a : ''));
     if (n.v === 'profile') bumpInterest(bySlug.get(n.a || '')?.p[0]);
     if (view.v === 'home') homeY.current = window.scrollY;
     const u = n.v === 'profile' ? `?c=${n.a}` : n.v === 'port' ? `?port=${n.a}` : n.v === 'post' ? `?post=${n.a}` : n.v === 'u' ? `?u=${n.a}` : n.v === 'home' ? '' : `?v=${n.v}${n.q ? '&q=' + encodeURIComponent(n.q) : ''}`;
@@ -957,7 +967,7 @@ function FindView({ providers, go, Cell }: { providers: XProvider[]; trending?: 
         <div className="x-list">{MARINE_SERVICES.map((m) => <button key={m.key} className={svc === m.key ? 'on' : ''} onClick={() => { setSvc(m.key); setOpen(''); }}><span>{EMO[m.key] || '🔧'} {m.label}</span>{svc === m.key && <small>✓</small>}</button>)}</div>
       </>)}
     </div>)}
-    <div style={{ padding: '14px 16px 4px' }}><button className="x-btn ac full" style={{ marginTop: 0 }} disabled={!ready} onClick={() => { setDone(true); setOpen(''); bumpInterest(port || undefined); }}><Ico d="search" s={18} w={2.4} />&nbsp; Search</button></div>
+    <div style={{ padding: '14px 16px 4px' }}><button className="x-btn ac full" style={{ marginTop: 0 }} disabled={!ready} onClick={() => { setDone(true); setOpen(''); bumpInterest(port || undefined); try { fetch('/api/track-search', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ country, port: portRef ? portRef.name : 'All ports', service_type: svc || cat }) }).catch(() => {}); } catch {} }}><Ico d="search" s={18} w={2.4} />&nbsp; Search</button></div>
     {done && ready && (<>
       <div className="x-reqbar"><span>{results.length} {results.length === 1 ? 'company' : 'companies'} · {catLabel} · {portRef ? portRef.name : country}</span>
         {results.length > 0 && <button className="x-btn sm" onClick={() => go({ v: 'request', q: `${key || ''}|${port}|${country}` })}>Get quotes</button>}</div>
