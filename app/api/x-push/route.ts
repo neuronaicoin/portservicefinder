@@ -6,7 +6,7 @@ import { supabaseAdmin } from '@/lib/supabase';
 // then asks GET /api/x-push?ep=… for the newest unread notification of that device's account.
 export const dynamic = 'force-dynamic';
 
-const VAPID_PUBLIC = 'BDVjhJK27SOVdJlaRZd0xvt_R088K2rn9GGqVPs6NIDHW6UXZzbhX18zJWdeXhPW0CxgzTia_VVPDOsDgjM1BA0';
+const VAPID_PUBLIC = 'BMkd6gMYIiuAY8OpYcr2XOwNpYGHjl_C9-Et9Bk2evdLYwp1aJ-665XPk4ciV251JR_KSlj49zyhdThgz7Lw5Fc';
 
 async function secret(key: string) {
   const { data } = await supabaseAdmin.from('app_secrets').select('value').eq('key', key).single();
@@ -21,10 +21,29 @@ function vapidJwt(aud: string, jwk: crypto.JsonWebKey) {
   return `${data}.${sig}`;
 }
 
+// Someone liked, reposted or replied to an official PortServiceFinder post: tell the PSF inbox.
+async function mailOfficial(b: { kind?: string; actor?: string; post_id?: string; post?: string; text?: string }) {
+  const key = await secret('resend_api_key');
+  if (!key) return false;
+  const esc = (t = '') => t.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c] as string));
+  const what = b.kind === 'reply' ? 'commented on' : b.kind === 'repost' ? 'reposted' : 'liked';
+  const link = `https://portservicefinder.com/x?post=${b.post_id || ''}`;
+  const html = `<p><b>${esc(b.actor)}</b> ${what} your post:</p><blockquote style="color:#555">${esc(b.post)}</blockquote>` +
+    (b.text ? `<p><b>Comment:</b> ${esc(b.text)}</p>` : '') + `<p><a href="${link}">Open the post</a></p>`;
+  const r = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ from: 'PortServiceFinder <notifications@shipcrewfinder.com>', to: ['portservicefinder@gmail.com'], subject: `${b.actor || 'Someone'} ${what} your post`, html }),
+  }).catch(() => null);
+  return !!r?.ok;
+}
+
 export async function POST(req: Request) {
   const s = await secret('x_push_secret');
   if (!s || req.headers.get('x-push-secret') !== s) return NextResponse.json({ ok: false }, { status: 401 });
-  const { user_id } = (await req.json().catch(() => ({}))) as { user_id?: string };
+  const body = (await req.json().catch(() => ({}))) as { user_id?: string; official?: boolean; kind?: string; actor?: string; post_id?: string; post?: string; text?: string };
+  if (body.official) return NextResponse.json({ ok: await mailOfficial(body) });
+  const { user_id } = body;
   if (!user_id) return NextResponse.json({ ok: false }, { status: 400 });
   const { data: subs } = await supabaseAdmin.from('x_push_subs').select('endpoint').eq('user_id', user_id).limit(10);
   if (!subs?.length) return NextResponse.json({ ok: true, sent: 0 });
@@ -44,7 +63,7 @@ export async function POST(req: Request) {
 }
 
 const TEXT: Record<string, string> = {
-  like: 'liked your post', repost: 'reposted your post', reply: 'replied to your post',
+  like: 'liked your post', repost: 'reposted your post', reply: 'commented on your post',
   follow: 'followed your company', mention: 'mentioned you', request: 'A new quote request came in for your company',
 };
 
