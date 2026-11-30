@@ -107,7 +107,7 @@ function parseQuery(q: string) {
 }
 
 /* ---------- install + push ---------- */
-const VAPID_PUBLIC = 'BMkd6gMYIiuAY8OpYcr2XOwNpYGHjl_C9-Et9Bk2evdLYwp1aJ-665XPk4ciV251JR_KSlj49zyhdThgz7Lw5Fc';
+const VAPID_PUBLIC = 'BDVjhJK27SOVdJlaRZd0xvt_R088K2rn9GGqVPs6NIDHW6UXZzbhX18zJWdeXhPW0CxgzTia_VVPDOsDgjM1BA0';
 const b64u = (s: string) => { const p = '='.repeat((4 - (s.length % 4)) % 4); const r = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(r, (c) => c.charCodeAt(0)); };
 type BIP = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> };
 
@@ -281,22 +281,29 @@ export function XApp({ items, providers, trending, listed, joined, seo }: { item
     return () => { window.removeEventListener('touchstart', s); window.removeEventListener('touchmove', m); window.removeEventListener('touchend', en); window.removeEventListener('touchcancel', en); setPull(0); setRefreshing(false); };
   }, [view.v, me, loadFeed, loadMine, router]);
 
-  // coming back to the app (reopened from home screen / tab switched back): always show fresh content
+  // coming back to the app (reopened from home screen / tab switched back): always show fresh content.
+  // After a longer break the page is reloaded completely, so a new deploy or a frozen tab can never leave
+  // old code running (that is what made menus stop working until the app was closed).
   useEffect(() => {
     let hiddenAt = 0;
-    const back = (long: boolean) => {
-      loadFeed(); router.refresh();
-      if (long) { XNAV.d = 0; history.replaceState(null, '', location.pathname === '/' ? '/' : '/x'); setView({ v: 'home' }); window.scrollTo(0, 0); }
-    };
+    const hard = () => { try { sessionStorage.setItem('psf_rl', String(Date.now())); } catch {} location.replace(location.pathname === '/' ? '/' : location.pathname); };
     const vis = () => {
       if (document.visibilityState === 'hidden') { hiddenAt = Date.now(); return; }
-      if (hiddenAt && Date.now() - hiddenAt > 20000) back(Date.now() - hiddenAt > 10 * 60000);
-      hiddenAt = 0;
+      const gone = hiddenAt ? Date.now() - hiddenAt : 0; hiddenAt = 0;
+      if (gone > 3 * 60000) { hard(); return; }
+      if (gone > 15000) { loadFeed(); router.refresh(); }
     };
-    const show = (e: PageTransitionEvent) => { if (e.persisted) back(true); };
+    const show = (e: PageTransitionEvent) => { if (e.persisted) hard(); };
+    // old code after a deploy: a script that no longer exists fails to load -> reload once
+    const bad = (m: string) => /ChunkLoadError|Loading chunk|dynamically imported module|Importing a module script failed|_next\/static/i.test(m);
+    const fix = (m: string) => { if (!bad(m)) return; let last = 0; try { last = Number(sessionStorage.getItem('psf_rl') || 0); } catch {} if (Date.now() - last > 30000) hard(); };
+    const onErr = (e: ErrorEvent) => fix(String(e.message || '') + ' ' + String((e.target as HTMLScriptElement)?.src || ''));
+    const onRej = (e: PromiseRejectionEvent) => fix(String((e.reason && (e.reason.name + ' ' + e.reason.message)) || e.reason || ''));
     document.addEventListener('visibilitychange', vis);
     window.addEventListener('pageshow', show);
-    return () => { document.removeEventListener('visibilitychange', vis); window.removeEventListener('pageshow', show); };
+    window.addEventListener('error', onErr, true);
+    window.addEventListener('unhandledrejection', onRej);
+    return () => { document.removeEventListener('visibilitychange', vis); window.removeEventListener('pageshow', show); window.removeEventListener('error', onErr, true); window.removeEventListener('unhandledrejection', onRej); };
   }, [loadFeed, router]);
 
   // swipe left/right on the home screen switches For you / Find a service
