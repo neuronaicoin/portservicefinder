@@ -360,9 +360,13 @@ import { shipProvisionsCostPerCrewPerDay2026 } from './ship-provisions-cost-per-
 import { urgentMarineEngineRepairAtPort2026 } from './urgent-marine-engine-repair-at-port-find-service-engineer-2026';
 import { howToFindShipAgentAnyPort2026 } from './how-to-find-ship-agent-any-port-2026';
 import { marineServiceCompanyWebsiteSeo2026 } from './marine-service-company-website-seo-get-found-by-operators-2026';
+import { starlinkVsatShipInternet2026 } from './starlink-maritime-vsat-ship-internet-installation-repair-in-port-2026';
+import { shipDoctorCrewMedical2026 } from './ship-doctor-crew-medical-care-in-port-medicine-chest-supply-2026';
 import { portServicesSixCategories2026 } from './ship-spares-logistics-launch-boat-towage-draft-survey-starlink-ship-doctor-2026';
 export { BLOG_REDIRECTS } from './redirects';
 const ALL_POSTS: BlogPost[] = [
+  starlinkVsatShipInternet2026,
+  shipDoctorCrewMedical2026,
   capeTownPortCall2026,
   mundraKandlaGuide2026,
   brazilPortCall2026,

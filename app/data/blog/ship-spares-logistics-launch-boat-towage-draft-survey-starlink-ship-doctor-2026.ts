@@ -228,6 +228,8 @@ Labour hours, parts, work at height, out-of-hours attendance and launch costs at
 
 List the systems and brands you are trained on, whether you are an authorised installer, and the ports where you can attend at short notice. Use the terms "Starlink installation on ships", "maritime VSAT repair", "ship IT support" and "cyber security" on your listing.
 
+For a full walkthrough of installs, repairs and cyber rules, read [Starlink on ships in 2026: install, repair and secure maritime internet in port](/blog/starlink-maritime-vsat-ship-internet-installation-repair-in-port-2026).
+
 ## 6. Medical supplies and doctor visits
 
 ### What it covers
@@ -256,6 +258,8 @@ Consultation fees, transport to the ship or clinic, medicines and supplies, nigh
 ### For providers
 
 Say clearly whether you supply medicine chests to flag requirements, whether you visit ships at anchorage, and your hours. Operators search "ship doctor visit [port]" and "medicine chest supply [port]" at the moment they need it, often outside office hours.
+
+For the full process, from TMAS advice to hospital visits and chest certificates, read [Ship doctor in port, crew hospital visits and medicine chest supply](/blog/ship-doctor-crew-medical-care-in-port-medicine-chest-supply-2026).
 
 ## Why these six get booked together
 
