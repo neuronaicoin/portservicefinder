@@ -363,8 +363,18 @@ import { marineServiceCompanyWebsiteSeo2026 } from './marine-service-company-web
 import { starlinkVsatShipInternet2026 } from './starlink-maritime-vsat-ship-internet-installation-repair-in-port-2026';
 import { shipDoctorCrewMedical2026 } from './ship-doctor-crew-medical-care-in-port-medicine-chest-supply-2026';
 import { portServicesSixCategories2026 } from './ship-spares-logistics-launch-boat-towage-draft-survey-starlink-ship-doctor-2026';
+import { portHedlandPortCall2026 } from './port-hedland-port-call-guide-iron-ore-agents-chandlers-tides-cyclones-2026';
+import { iskenderunBayPortCall2026 } from './iskenderun-bay-port-call-guide-iskenderun-ceyhan-dortyol-agents-chandlers-2026';
+import { stsTransferGuide2026 } from './ship-to-ship-sts-transfer-guide-poac-fenders-permits-providers-2026';
+import { shipLayUpGuide2026 } from './ship-lay-up-guide-hot-warm-cold-lay-up-location-costs-reactivation-2026';
+import { onOffHireSurveyGuide2026 } from './on-hire-off-hire-survey-guide-delivery-redelivery-condition-bunkers-2026';
 export { BLOG_REDIRECTS } from './redirects';
 const ALL_POSTS: BlogPost[] = [
+  portHedlandPortCall2026,
+  iskenderunBayPortCall2026,
+  stsTransferGuide2026,
+  shipLayUpGuide2026,
+  onOffHireSurveyGuide2026,
   starlinkVsatShipInternet2026,
   shipDoctorCrewMedical2026,
   capeTownPortCall2026,
